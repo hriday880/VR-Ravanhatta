@@ -1,0 +1,656 @@
+[2026-11-16T15:55:32.267Z] [INFO] relay.startup port=9001 mcpClientPort=9002 editorPid=21572
+[2026-11-16T15:55:32.277Z] [INFO] log === RELAY SERVER STARTED === (unity-ai-relay v1.0.12-build.100)
+[2026-11-16T15:55:32.468Z] [INFO] log TLS trust: NODE_USE_SYSTEM_CA=on systemCAs=0 bundledCAs=118
+[2026-11-16T15:55:32.471Z] [INFO] log Command line arguments: ["bun","/$bunfs/root/relay_mac_x64","--relay","--port","9001","--mcp-client-port","9002","--editor-pid","21572","--shutdown-delay","180","--log-dir","/Users/admin/Downloads/vr ravanhatta/VRRavanhatta/Logs"]
+[2026-11-16T15:55:32.470Z] [INFO] log Starting relay server...
+[2026-11-16T15:55:32.472Z] [INFO] log Parsed config: {"port":9001,"mcpClientPort":9002,"editorPid":"21572","shutdownDelaySeconds":180}
+[2026-11-16T15:55:32.509Z] [INFO] log Initializing relay components...
+[2026-11-16T15:55:32.510Z] [INFO] log Creating RelayEditor...
+[2026-11-16T15:55:32.548Z] [INFO] log WebSocket server started
+[2026-11-16T15:55:32.552Z] [INFO] log Relay server initialization completed
+[2026-11-16T15:55:32.563Z] [INFO] log MCP Client initialized at port: 9002
+[2026-11-16T15:55:32.613Z] [INFO] log Unity MCP Relay server started | Port: 9002 | Endpoints: /mcp/start-server, /mcp/stop-server, /mcp/server-status, /mcp/call-tool
+[2026-11-16T15:55:32.655Z] [INFO] log Unity client connected with ID: editor-21572-eygbnl (relay 1.0.12-build.100)
+[2026-11-16T15:55:32.656Z] [INFO] connection.established clientId=editor-21572-eygbnl port=9001
+[2026-11-16T15:55:32.778Z] [INFO] log [shell-env] PATH augmented with shell environment (16 entries)
+[2026-11-16T15:57:13.425Z] [INFO] log Domain reload signal received from client editor-21572-eygbnl
+[2026-11-16T15:57:13.437Z] [DEBUG] log Relay->Editor communication is blocked
+[2026-11-16T15:57:13.438Z] [DEBUG] acp.queue.pause depth=0
+[2026-11-16T15:57:18.357Z] [DEBUG] log Relay->Editor communication is blocked
+[2026-11-16T15:57:18.358Z] [DEBUG] acp.queue.pause depth=0
+[2026-11-16T15:57:18.359Z] [INFO] log Client disconnected - blocking and caching for recovery
+[2026-11-16T15:57:18.359Z] [WARN] connection.lost clientId=null
+[2026-11-16T15:57:18.359Z] [WARN] log Client disconnected - sessions will persist until auto-shutdown, reason: Client disconnected
+[2026-11-16T15:57:18.360Z] [INFO] log Auto-shutdown timer started due to client disconnection
+[2026-11-16T16:00:18.384Z] [INFO] log Auto-shutdown timer fired after 180s inactivity, shutting down: Dedicated client disconnected
+[2026-11-16T16:00:18.399Z] [INFO] log Shutdown: Initiating graceful shutdown: Dedicated client disconnected
+[2026-11-16T16:01:05.372Z] [INFO] relay.startup port=9001 mcpClientPort=9002 editorPid=21572
+[2026-11-16T16:01:05.378Z] [INFO] log === RELAY SERVER STARTED === (unity-ai-relay v1.0.12-build.100)
+[2026-11-16T16:01:05.504Z] [INFO] log TLS trust: NODE_USE_SYSTEM_CA=on systemCAs=0 bundledCAs=118
+[2026-11-16T16:01:05.504Z] [INFO] log Starting relay server...
+[2026-11-16T16:01:05.505Z] [INFO] log Command line arguments: ["bun","/$bunfs/root/relay_mac_x64","--relay","--port","9001","--mcp-client-port","9002","--editor-pid","21572","--shutdown-delay","180","--log-dir","/Users/admin/Downloads/vr ravanhatta/VRRavanhatta/Logs"]
+[2026-11-16T16:01:05.506Z] [INFO] log Parsed config: {"port":9001,"mcpClientPort":9002,"editorPid":"21572","shutdownDelaySeconds":180}
+[2026-11-16T16:01:05.534Z] [INFO] log Initializing relay components...
+[2026-11-16T16:01:05.535Z] [INFO] log Creating RelayEditor...
+[2026-11-16T16:01:05.559Z] [INFO] log WebSocket server started
+[2026-11-16T16:01:05.561Z] [INFO] log Relay server initialization completed
+[2026-11-16T16:01:05.562Z] [INFO] log MCP Client initialized at port: 9002
+[2026-11-16T16:01:05.633Z] [INFO] log Unity MCP Relay server started | Port: 9002 | Endpoints: /mcp/start-server, /mcp/stop-server, /mcp/server-status, /mcp/call-tool
+[2026-11-16T16:01:05.714Z] [INFO] log [shell-env] PATH augmented with shell environment (16 entries)
+[2026-11-16T16:01:05.754Z] [INFO] log Unity client connected with ID: editor-21572-o91ums (relay 1.0.12-build.100)
+[2026-11-16T16:01:05.755Z] [INFO] connection.established clientId=editor-21572-o91ums port=9001
+[2026-11-16T16:02:30.536Z] [INFO] log Domain reload signal received from client editor-21572-o91ums
+[2026-11-16T16:02:30.541Z] [DEBUG] log Relay->Editor communication is blocked
+[2026-11-16T16:02:30.542Z] [DEBUG] acp.queue.pause depth=0
+[2026-11-16T16:02:34.164Z] [DEBUG] log Relay->Editor communication is blocked
+[2026-11-16T16:02:34.166Z] [DEBUG] acp.queue.pause depth=0
+[2026-11-16T16:02:34.167Z] [INFO] log Client disconnected - blocking and caching for recovery
+[2026-11-16T16:02:34.168Z] [WARN] connection.lost clientId=null
+[2026-11-16T16:02:34.171Z] [WARN] log Client disconnected - sessions will persist until auto-shutdown, reason: Client disconnected
+[2026-11-16T16:02:34.173Z] [INFO] log Auto-shutdown timer started due to client disconnection
+[2026-11-16T16:05:34.255Z] [INFO] log Auto-shutdown timer fired after 180s inactivity, shutting down: Dedicated client disconnected
+[2026-11-16T16:05:34.295Z] [INFO] log Shutdown: Initiating graceful shutdown: Dedicated client disconnected
+[2026-11-16T16:35:53.285Z] [INFO] relay.startup port=9001 mcpClientPort=9002 editorPid=21572
+[2026-11-16T16:35:53.292Z] [INFO] log === RELAY SERVER STARTED === (unity-ai-relay v1.0.12-build.100)
+[2026-11-16T16:35:53.586Z] [INFO] log TLS trust: NODE_USE_SYSTEM_CA=on systemCAs=0 bundledCAs=118
+[2026-11-16T16:35:53.586Z] [INFO] log Starting relay server...
+[2026-11-16T16:35:53.587Z] [INFO] log Command line arguments: ["bun","/$bunfs/root/relay_mac_x64","--relay","--port","9001","--mcp-client-port","9002","--editor-pid","21572","--shutdown-delay","180","--log-dir","/Users/admin/Downloads/vr ravanhatta/VRRavanhatta/Logs"]
+[2026-11-16T16:35:53.587Z] [INFO] log Parsed config: {"port":9001,"mcpClientPort":9002,"editorPid":"21572","shutdownDelaySeconds":180}
+[2026-11-16T16:35:53.635Z] [INFO] log Initializing relay components...
+[2026-11-16T16:35:53.682Z] [INFO] log Creating RelayEditor...
+[2026-11-16T16:35:53.740Z] [INFO] log WebSocket server started
+[2026-11-16T16:35:53.750Z] [INFO] log Relay server initialization completed
+[2026-11-16T16:35:53.751Z] [INFO] log MCP Client initialized at port: 9002
+[2026-11-16T16:35:53.947Z] [INFO] log Unity MCP Relay server started | Port: 9002 | Endpoints: /mcp/start-server, /mcp/stop-server, /mcp/server-status, /mcp/call-tool
+[2026-11-16T16:35:53.999Z] [INFO] log [shell-env] PATH augmented with shell environment (16 entries)
+[2026-11-16T16:35:54.086Z] [INFO] log Unity client connected with ID: editor-21572-r9tpbo (relay 1.0.12-build.100)
+[2026-11-16T16:35:54.086Z] [INFO] connection.established clientId=editor-21572-r9tpbo port=9001
+[2026-11-16T16:35:54.506Z] [DEBUG] log Relay->Editor communication is blocked
+[2026-11-16T16:35:54.507Z] [DEBUG] acp.queue.pause depth=0
+[2026-11-16T16:35:54.508Z] [INFO] log Client disconnected - blocking and caching for recovery
+[2026-11-16T16:35:54.508Z] [WARN] connection.lost clientId=null
+[2026-11-16T16:35:54.509Z] [WARN] log Client disconnected - sessions will persist until auto-shutdown, reason: Client disconnected
+[2026-11-16T16:35:54.510Z] [INFO] log Auto-shutdown timer started due to client disconnection
+[2026-11-16T16:35:54.684Z] [DEBUG] log Relay->Editor communication is unblocked
+[2026-11-16T16:35:54.685Z] [INFO] log Unity client connected with ID: editor-21572-f1arl5 (relay 1.0.12-build.100)
+[2026-11-16T16:35:54.686Z] [INFO] connection.established clientId=editor-21572-f1arl5 port=9001
+[2026-11-16T16:47:21.760Z] [INFO] log Domain reload signal received from client editor-21572-f1arl5
+[2026-11-16T16:47:21.791Z] [DEBUG] log Relay->Editor communication is blocked
+[2026-11-16T16:47:21.793Z] [DEBUG] acp.queue.pause depth=0
+[2026-11-16T16:48:20.182Z] [DEBUG] log Relay->Editor communication is blocked
+[2026-11-16T16:48:20.187Z] [DEBUG] acp.queue.pause depth=0
+[2026-11-16T16:48:20.192Z] [INFO] log Client disconnected - blocking and caching for recovery
+[2026-11-16T16:48:20.194Z] [WARN] connection.lost clientId=null
+[2026-11-16T16:48:20.197Z] [WARN] log Client disconnected - sessions will persist until auto-shutdown, reason: Client disconnected
+[2026-11-16T16:48:20.199Z] [INFO] log Auto-shutdown timer started due to client disconnection
+[2026-11-16T16:51:20.275Z] [INFO] log Auto-shutdown timer fired after 180s inactivity, shutting down: Dedicated client disconnected
+[2026-11-16T16:51:20.312Z] [INFO] log Shutdown: Initiating graceful shutdown: Dedicated client disconnected
+[2026-11-16T17:44:28.612Z] [INFO] relay.startup port=9001 mcpClientPort=9002 editorPid=21572
+[2026-11-16T17:44:28.624Z] [INFO] log === RELAY SERVER STARTED === (unity-ai-relay v1.0.12-build.100)
+[2026-11-16T17:44:28.828Z] [INFO] log TLS trust: NODE_USE_SYSTEM_CA=on systemCAs=0 bundledCAs=118
+[2026-11-16T17:44:28.829Z] [INFO] log Starting relay server...
+[2026-11-16T17:44:28.831Z] [INFO] log Command line arguments: ["bun","/$bunfs/root/relay_mac_x64","--relay","--port","9001","--mcp-client-port","9002","--editor-pid","21572","--shutdown-delay","180","--log-dir","/Users/admin/Downloads/vr ravanhatta/VRRavanhatta/Logs"]
+[2026-11-16T17:44:28.832Z] [INFO] log Parsed config: {"port":9001,"mcpClientPort":9002,"editorPid":"21572","shutdownDelaySeconds":180}
+[2026-11-16T17:44:28.854Z] [INFO] log Initializing relay components...
+[2026-11-16T17:44:28.854Z] [INFO] log Creating RelayEditor...
+[2026-11-16T17:44:28.872Z] [INFO] log WebSocket server started
+[2026-11-16T17:44:28.877Z] [INFO] log Relay server initialization completed
+[2026-11-16T17:44:28.878Z] [INFO] log MCP Client initialized at port: 9002
+[2026-11-16T17:44:28.923Z] [INFO] log Unity MCP Relay server started | Port: 9002 | Endpoints: /mcp/start-server, /mcp/stop-server, /mcp/server-status, /mcp/call-tool
+[2026-11-16T17:44:29.125Z] [INFO] log Unity client connected with ID: editor-21572-xxelmj (relay 1.0.12-build.100)
+[2026-11-16T17:44:29.126Z] [INFO] connection.established clientId=editor-21572-xxelmj port=9001
+[2026-11-16T17:44:29.381Z] [INFO] log [shell-env] PATH augmented with shell environment (16 entries)
+[2026-11-17T09:04:11.867Z] [INFO] log === RELAY SERVER STARTED === (unity-ai-relay v1.0.12-build.100)
+[2026-11-17T09:04:11.839Z] [INFO] relay.startup port=9001 mcpClientPort=9002 editorPid=62140
+[2026-11-17T09:04:12.113Z] [INFO] log TLS trust: NODE_USE_SYSTEM_CA=on systemCAs=0 bundledCAs=118
+[2026-11-17T09:04:12.114Z] [INFO] log Starting relay server...
+[2026-11-17T09:04:12.115Z] [INFO] log Command line arguments: ["bun","/$bunfs/root/relay_mac_x64","--relay","--port","9001","--mcp-client-port","9002","--editor-pid","62140","--shutdown-delay","180","--log-dir","/Users/admin/Downloads/vr ravanhatta/VRRavanhatta/Logs"]
+[2026-11-17T09:04:12.127Z] [INFO] log Parsed config: {"port":9001,"mcpClientPort":9002,"editorPid":"62140","shutdownDelaySeconds":180}
+[2026-11-17T09:04:12.168Z] [INFO] log Initializing relay components...
+[2026-11-17T09:04:12.178Z] [INFO] log Creating RelayEditor...
+[2026-11-17T09:04:12.263Z] [INFO] log WebSocket server started
+[2026-11-17T09:04:12.265Z] [INFO] log Relay server initialization completed
+[2026-11-17T09:04:12.267Z] [INFO] log MCP Client initialized at port: 9002
+[2026-11-17T09:04:12.501Z] [INFO] log Unity MCP Relay server started | Port: 9002 | Endpoints: /mcp/start-server, /mcp/stop-server, /mcp/server-status, /mcp/call-tool
+[2026-11-17T09:04:12.579Z] [INFO] log Unity client connected with ID: editor-62140-mo8p9c (relay 1.0.12-build.100)
+[2026-11-17T09:04:12.580Z] [INFO] connection.established clientId=editor-62140-mo8p9c port=9001
+[2026-11-17T09:04:12.766Z] [INFO] log [shell-env] PATH augmented with shell environment (16 entries)
+[2026-11-17T09:04:18.135Z] [DEBUG] log Relay->Editor communication is blocked
+[2026-11-17T09:04:18.136Z] [DEBUG] acp.queue.pause depth=0
+[2026-11-17T09:04:18.137Z] [INFO] log Client disconnected - blocking and caching for recovery
+[2026-11-17T09:04:18.137Z] [WARN] connection.lost clientId=null
+[2026-11-17T09:04:18.139Z] [WARN] log Client disconnected - sessions will persist until auto-shutdown, reason: Client disconnected
+[2026-11-17T09:04:18.140Z] [INFO] log Auto-shutdown timer started due to client disconnection
+[2026-11-17T09:07:18.242Z] [INFO] log Auto-shutdown timer fired after 180s inactivity, shutting down: Dedicated client disconnected
+[2026-11-17T09:07:18.317Z] [INFO] log Shutdown: Initiating graceful shutdown: Dedicated client disconnected
+[2026-11-17T09:28:38.495Z] [INFO] relay.startup port=9001 mcpClientPort=9002 editorPid=62140
+[2026-11-17T09:28:38.520Z] [INFO] log === RELAY SERVER STARTED === (unity-ai-relay v1.0.12-build.100)
+[2026-11-17T09:28:38.808Z] [INFO] log TLS trust: NODE_USE_SYSTEM_CA=on systemCAs=0 bundledCAs=118
+[2026-11-17T09:28:38.810Z] [INFO] log Starting relay server...
+[2026-11-17T09:28:38.811Z] [INFO] log Command line arguments: ["bun","/$bunfs/root/relay_mac_x64","--relay","--port","9001","--mcp-client-port","9002","--editor-pid","62140","--shutdown-delay","180","--log-dir","/Users/admin/Downloads/vr ravanhatta/VRRavanhatta/Logs"]
+[2026-11-17T09:28:38.813Z] [INFO] log Parsed config: {"port":9001,"mcpClientPort":9002,"editorPid":"62140","shutdownDelaySeconds":180}
+[2026-11-17T09:28:39.017Z] [INFO] log Initializing relay components...
+[2026-11-17T09:28:39.018Z] [INFO] log Creating RelayEditor...
+[2026-11-17T09:28:39.162Z] [INFO] log WebSocket server started
+[2026-11-17T09:28:39.169Z] [INFO] log Relay server initialization completed
+[2026-11-17T09:28:39.176Z] [INFO] log MCP Client initialized at port: 9002
+[2026-11-17T09:28:39.314Z] [INFO] log Unity MCP Relay server started | Port: 9002 | Endpoints: /mcp/start-server, /mcp/stop-server, /mcp/server-status, /mcp/call-tool
+[2026-11-17T09:28:39.596Z] [INFO] log [shell-env] PATH augmented with shell environment (16 entries)
+[2026-11-17T09:50:11.533Z] [INFO] log Unity client connected with ID: editor-62140-h64b5n (relay 1.0.12-build.100)
+[2026-11-17T09:50:11.602Z] [INFO] connection.established clientId=editor-62140-h64b5n port=9001
+[2026-11-17T09:50:28.158Z] [DEBUG] log Relay->Editor communication is blocked
+[2026-11-17T09:50:28.166Z] [DEBUG] acp.queue.pause depth=0
+[2026-11-17T09:50:28.177Z] [INFO] log Client disconnected - blocking and caching for recovery
+[2026-11-17T09:50:28.179Z] [WARN] connection.lost clientId=null
+[2026-11-17T09:50:28.187Z] [WARN] log Client disconnected - sessions will persist until auto-shutdown, reason: Client disconnected
+[2026-11-17T09:50:28.197Z] [INFO] log Auto-shutdown timer started due to client disconnection
+[2026-11-17T09:50:35.264Z] [INFO] log HTTP request | GET /
+[2026-11-17T09:50:35.276Z] [WARN] log 404 Not Found | GET /
+[2026-11-17T09:50:35.617Z] [INFO] log HTTP request | GET /
+[2026-11-17T09:50:35.618Z] [WARN] log 404 Not Found | GET /
+[2026-11-17T09:50:35.917Z] [INFO] log HTTP request | GET /
+[2026-11-17T09:50:35.919Z] [WARN] log 404 Not Found | GET /
+[2026-11-17T09:50:36.173Z] [INFO] log HTTP request | GET /
+[2026-11-17T09:50:36.182Z] [WARN] log 404 Not Found | GET /
+[2026-11-17T09:50:36.421Z] [INFO] log HTTP request | GET /
+[2026-11-17T09:50:36.422Z] [WARN] log 404 Not Found | GET /
+[2026-11-17T09:50:36.677Z] [INFO] log HTTP request | GET /
+[2026-11-17T09:50:36.678Z] [WARN] log 404 Not Found | GET /
+[2026-11-17T09:50:36.989Z] [INFO] log HTTP request | GET /
+[2026-11-17T09:50:36.991Z] [WARN] log 404 Not Found | GET /
+[2026-11-17T09:50:37.262Z] [INFO] log HTTP request | GET /
+[2026-11-17T09:50:37.264Z] [WARN] log 404 Not Found | GET /
+[2026-11-17T09:50:37.510Z] [INFO] log HTTP request | GET /
+[2026-11-17T09:50:37.513Z] [WARN] log 404 Not Found | GET /
+[2026-11-17T09:50:37.784Z] [INFO] log HTTP request | GET /
+[2026-11-17T09:50:37.786Z] [WARN] log 404 Not Found | GET /
+[2026-11-17T09:50:38.033Z] [INFO] log HTTP request | GET /
+[2026-11-17T09:50:38.035Z] [WARN] log 404 Not Found | GET /
+[2026-11-17T09:50:38.302Z] [INFO] log HTTP request | GET /
+[2026-11-17T09:50:38.303Z] [WARN] log 404 Not Found | GET /
+[2026-11-17T09:50:38.522Z] [INFO] log HTTP request | GET /
+[2026-11-17T09:50:38.523Z] [WARN] log 404 Not Found | GET /
+[2026-11-17T09:50:38.744Z] [INFO] log HTTP request | GET /
+[2026-11-17T09:50:38.745Z] [WARN] log 404 Not Found | GET /
+[2026-11-17T09:50:38.988Z] [INFO] log HTTP request | GET /
+[2026-11-17T09:50:38.989Z] [WARN] log 404 Not Found | GET /
+[2026-11-17T09:50:39.254Z] [INFO] log HTTP request | GET /
+[2026-11-17T09:50:39.256Z] [WARN] log 404 Not Found | GET /
+[2026-11-17T09:50:39.556Z] [INFO] log HTTP request | GET /
+[2026-11-17T09:50:39.558Z] [WARN] log 404 Not Found | GET /
+[2026-11-17T09:50:40.172Z] [INFO] log HTTP request | GET /
+[2026-11-17T09:50:40.173Z] [WARN] log 404 Not Found | GET /
+[2026-11-17T09:50:41.752Z] [INFO] log HTTP request | GET /
+[2026-11-17T09:50:41.754Z] [WARN] log 404 Not Found | GET /
+[2026-11-17T09:50:41.991Z] [INFO] log HTTP request | GET /
+[2026-11-17T09:50:41.992Z] [WARN] log 404 Not Found | GET /
+[2026-11-17T09:50:42.260Z] [INFO] log HTTP request | GET /
+[2026-11-17T09:50:42.261Z] [WARN] log 404 Not Found | GET /
+[2026-11-17T09:50:42.493Z] [INFO] log HTTP request | GET /
+[2026-11-17T09:50:42.495Z] [WARN] log 404 Not Found | GET /
+[2026-11-17T09:50:42.763Z] [INFO] log HTTP request | GET /
+[2026-11-17T09:50:42.764Z] [WARN] log 404 Not Found | GET /
+[2026-11-17T09:50:43.002Z] [INFO] log HTTP request | GET /
+[2026-11-17T09:50:43.002Z] [WARN] log 404 Not Found | GET /
+[2026-11-17T09:50:43.240Z] [INFO] log HTTP request | GET /
+[2026-11-17T09:50:43.240Z] [WARN] log 404 Not Found | GET /
+[2026-11-17T09:50:43.618Z] [INFO] log HTTP request | GET /
+[2026-11-17T09:50:43.619Z] [WARN] log 404 Not Found | GET /
+[2026-11-17T09:50:43.864Z] [INFO] log HTTP request | GET /
+[2026-11-17T09:50:43.865Z] [WARN] log 404 Not Found | GET /
+[2026-11-17T09:50:44.109Z] [INFO] log HTTP request | GET /
+[2026-11-17T09:50:44.110Z] [WARN] log 404 Not Found | GET /
+[2026-11-17T09:50:44.392Z] [INFO] log HTTP request | GET /
+[2026-11-17T09:50:44.393Z] [WARN] log 404 Not Found | GET /
+[2026-11-17T09:50:44.808Z] [INFO] log HTTP request | GET /
+[2026-11-17T09:50:44.810Z] [WARN] log 404 Not Found | GET /
+[2026-11-17T09:50:45.090Z] [INFO] log HTTP request | GET /
+[2026-11-17T09:50:45.091Z] [WARN] log 404 Not Found | GET /
+[2026-11-17T09:50:45.336Z] [INFO] log HTTP request | GET /
+[2026-11-17T09:50:45.338Z] [WARN] log 404 Not Found | GET /
+[2026-11-17T09:50:45.569Z] [INFO] log HTTP request | GET /
+[2026-11-17T09:50:45.570Z] [WARN] log 404 Not Found | GET /
+[2026-11-17T09:50:45.835Z] [INFO] log HTTP request | GET /
+[2026-11-17T09:50:45.839Z] [WARN] log 404 Not Found | GET /
+[2026-11-17T09:50:46.265Z] [INFO] log HTTP request | GET /
+[2026-11-17T09:50:46.266Z] [WARN] log 404 Not Found | GET /
+[2026-11-17T09:50:46.487Z] [INFO] log HTTP request | GET /
+[2026-11-17T09:50:46.488Z] [WARN] log 404 Not Found | GET /
+[2026-11-17T09:50:46.704Z] [INFO] log HTTP request | GET /
+[2026-11-17T09:50:46.705Z] [WARN] log 404 Not Found | GET /
+[2026-11-17T09:50:46.924Z] [INFO] log HTTP request | GET /
+[2026-11-17T09:50:46.925Z] [WARN] log 404 Not Found | GET /
+[2026-11-17T09:50:47.143Z] [INFO] log HTTP request | GET /
+[2026-11-17T09:50:47.144Z] [WARN] log 404 Not Found | GET /
+[2026-11-17T09:50:47.393Z] [INFO] log HTTP request | GET /
+[2026-11-17T09:50:47.395Z] [WARN] log 404 Not Found | GET /
+[2026-11-17T09:50:47.661Z] [INFO] log HTTP request | GET /
+[2026-11-17T09:50:47.664Z] [WARN] log 404 Not Found | GET /
+[2026-11-17T09:50:47.972Z] [INFO] log HTTP request | GET /
+[2026-11-17T09:50:47.974Z] [WARN] log 404 Not Found | GET /
+[2026-11-17T09:50:48.287Z] [INFO] log HTTP request | GET /
+[2026-11-17T09:50:48.289Z] [WARN] log 404 Not Found | GET /
+[2026-11-17T09:50:48.526Z] [INFO] log HTTP request | GET /
+[2026-11-17T09:50:48.527Z] [WARN] log 404 Not Found | GET /
+[2026-11-17T09:50:48.751Z] [INFO] log HTTP request | GET /
+[2026-11-17T09:50:48.753Z] [WARN] log 404 Not Found | GET /
+[2026-11-17T09:50:49.002Z] [INFO] log HTTP request | GET /
+[2026-11-17T09:50:49.004Z] [WARN] log 404 Not Found | GET /
+[2026-11-17T09:50:49.227Z] [INFO] log HTTP request | GET /
+[2026-11-17T09:50:49.233Z] [WARN] log 404 Not Found | GET /
+[2026-11-17T09:50:49.494Z] [INFO] log HTTP request | GET /
+[2026-11-17T09:50:49.496Z] [WARN] log 404 Not Found | GET /
+[2026-11-17T09:50:49.773Z] [INFO] log HTTP request | GET /
+[2026-11-17T09:50:49.774Z] [WARN] log 404 Not Found | GET /
+[2026-11-17T09:50:50.015Z] [INFO] log HTTP request | GET /
+[2026-11-17T09:50:50.016Z] [WARN] log 404 Not Found | GET /
+[2026-11-17T09:50:50.226Z] [INFO] log HTTP request | GET /
+[2026-11-17T09:50:50.235Z] [WARN] log 404 Not Found | GET /
+[2026-11-17T09:50:50.513Z] [INFO] log HTTP request | GET /
+[2026-11-17T09:50:50.520Z] [WARN] log 404 Not Found | GET /
+[2026-11-17T09:50:50.776Z] [INFO] log HTTP request | GET /
+[2026-11-17T09:50:50.777Z] [WARN] log 404 Not Found | GET /
+[2026-11-17T09:50:51.053Z] [INFO] log HTTP request | GET /
+[2026-11-17T09:50:51.054Z] [WARN] log 404 Not Found | GET /
+[2026-11-17T09:50:51.303Z] [INFO] log HTTP request | GET /
+[2026-11-17T09:50:51.304Z] [WARN] log 404 Not Found | GET /
+[2026-11-17T09:50:51.573Z] [WARN] log 404 Not Found | GET /
+[2026-11-17T09:50:51.572Z] [INFO] log HTTP request | GET /
+[2026-11-17T09:50:51.840Z] [INFO] log HTTP request | GET /
+[2026-11-17T09:50:51.841Z] [WARN] log 404 Not Found | GET /
+[2026-11-17T09:50:52.066Z] [INFO] log HTTP request | GET /
+[2026-11-17T09:50:52.066Z] [WARN] log 404 Not Found | GET /
+[2026-11-17T09:50:52.293Z] [INFO] log HTTP request | GET /
+[2026-11-17T09:50:52.293Z] [WARN] log 404 Not Found | GET /
+[2026-11-17T09:50:52.533Z] [INFO] log HTTP request | GET /
+[2026-11-17T09:50:52.536Z] [WARN] log 404 Not Found | GET /
+[2026-11-17T09:50:52.772Z] [INFO] log HTTP request | GET /
+[2026-11-17T09:50:52.774Z] [WARN] log 404 Not Found | GET /
+[2026-11-17T09:50:53.051Z] [INFO] log HTTP request | GET /
+[2026-11-17T09:50:53.054Z] [WARN] log 404 Not Found | GET /
+[2026-11-17T09:50:53.355Z] [INFO] log HTTP request | GET /
+[2026-11-17T09:50:53.362Z] [WARN] log 404 Not Found | GET /
+[2026-11-17T09:50:53.592Z] [INFO] log HTTP request | GET /
+[2026-11-17T09:50:53.593Z] [WARN] log 404 Not Found | GET /
+[2026-11-17T09:50:53.826Z] [INFO] log HTTP request | GET /
+[2026-11-17T09:50:53.827Z] [WARN] log 404 Not Found | GET /
+[2026-11-17T09:50:54.049Z] [INFO] log HTTP request | GET /
+[2026-11-17T09:50:54.050Z] [WARN] log 404 Not Found | GET /
+[2026-11-17T09:50:54.271Z] [INFO] log HTTP request | GET /
+[2026-11-17T09:50:54.272Z] [WARN] log 404 Not Found | GET /
+[2026-11-17T09:50:54.492Z] [INFO] log HTTP request | GET /
+[2026-11-17T09:50:54.494Z] [WARN] log 404 Not Found | GET /
+[2026-11-17T09:50:54.728Z] [INFO] log HTTP request | GET /
+[2026-11-17T09:50:54.731Z] [WARN] log 404 Not Found | GET /
+[2026-11-17T09:50:54.892Z] [INFO] log === RELAY SERVER STARTED === (unity-ai-relay v1.0.12-build.100)
+[2026-11-17T09:50:54.882Z] [INFO] relay.startup port=9002 mcpClientPort=9003 editorPid=62140
+[2026-11-17T09:50:54.972Z] [INFO] log HTTP request | GET /
+[2026-11-17T09:50:54.973Z] [WARN] log 404 Not Found | GET /
+[2026-11-17T09:50:55.182Z] [INFO] log TLS trust: NODE_USE_SYSTEM_CA=on systemCAs=0 bundledCAs=118
+[2026-11-17T09:50:55.183Z] [INFO] log Starting relay server...
+[2026-11-17T09:50:55.185Z] [INFO] log Command line arguments: ["bun","/$bunfs/root/relay_mac_x64","--relay","--port","9002","--mcp-client-port","9003","--editor-pid","62140","--shutdown-delay","180","--log-dir","/Users/admin/Downloads/vr ravanhatta/VRRavanhatta/Logs"]
+[2026-11-17T09:50:55.188Z] [INFO] log Parsed config: {"port":9002,"mcpClientPort":9003,"editorPid":"62140","shutdownDelaySeconds":180}
+[2026-11-17T09:50:55.216Z] [INFO] log HTTP request | GET /
+[2026-11-17T09:50:55.218Z] [WARN] log 404 Not Found | GET /
+[2026-11-17T09:50:55.362Z] [INFO] log Initializing relay components...
+[2026-11-17T09:50:55.364Z] [INFO] log Creating RelayEditor...
+[2026-11-17T09:50:55.452Z] [INFO] log WebSocket server started
+[2026-11-17T09:50:55.454Z] [INFO] log Relay server initialization completed
+[2026-11-17T09:50:55.456Z] [INFO] log MCP Client initialized at port: 9003
+[2026-11-17T09:50:55.695Z] [INFO] log Unity MCP Relay server started | Port: 9003 | Endpoints: /mcp/start-server, /mcp/stop-server, /mcp/server-status, /mcp/call-tool
+[2026-11-17T09:50:55.753Z] [INFO] log Unity client connected with ID: editor-62140-x2kive (relay 1.0.12-build.100)
+[2026-11-17T09:50:55.753Z] [INFO] connection.established clientId=editor-62140-x2kive port=9002
+[2026-11-17T09:50:55.773Z] [INFO] log [shell-env] PATH augmented with shell environment (16 entries)
+[2026-11-17T09:53:28.249Z] [INFO] log Auto-shutdown timer fired after 180s inactivity, shutting down: Dedicated client disconnected
+[2026-11-17T09:53:28.276Z] [INFO] log Shutdown: Initiating graceful shutdown: Dedicated client disconnected
+[2026-11-17T09:54:08.114Z] [DEBUG] log Relay->Editor communication is blocked
+[2026-11-17T09:54:08.120Z] [DEBUG] acp.queue.pause depth=0
+[2026-11-17T09:54:08.125Z] [INFO] log Client disconnected - blocking and caching for recovery
+[2026-11-17T09:54:08.128Z] [WARN] connection.lost clientId=null
+[2026-11-17T09:54:08.130Z] [WARN] log Client disconnected - sessions will persist until auto-shutdown, reason: Client disconnected
+[2026-11-17T09:54:08.133Z] [INFO] log Auto-shutdown timer started due to client disconnection
+[2026-11-17T09:57:08.163Z] [INFO] log Auto-shutdown timer fired after 180s inactivity, shutting down: Dedicated client disconnected
+[2026-11-17T09:57:08.197Z] [INFO] log Shutdown: Initiating graceful shutdown: Dedicated client disconnected
+[2026-11-17T10:21:06.642Z] [INFO] relay.startup port=9001 mcpClientPort=9002 editorPid=62140
+[2026-11-17T10:21:06.656Z] [INFO] log === RELAY SERVER STARTED === (unity-ai-relay v1.0.12-build.100)
+[2026-11-17T10:21:07.051Z] [INFO] log TLS trust: NODE_USE_SYSTEM_CA=on systemCAs=0 bundledCAs=118
+[2026-11-17T10:21:07.053Z] [INFO] log Starting relay server...
+[2026-11-17T10:21:07.055Z] [INFO] log Command line arguments: ["bun","/$bunfs/root/relay_mac_x64","--relay","--port","9001","--mcp-client-port","9002","--editor-pid","62140","--shutdown-delay","180","--log-dir","/Users/admin/Downloads/vr ravanhatta/VRRavanhatta/Logs"]
+[2026-11-17T10:21:07.055Z] [INFO] log Parsed config: {"port":9001,"mcpClientPort":9002,"editorPid":"62140","shutdownDelaySeconds":180}
+[2026-11-17T10:21:07.101Z] [INFO] log Initializing relay components...
+[2026-11-17T10:21:07.103Z] [INFO] log Creating RelayEditor...
+[2026-11-17T10:21:07.142Z] [INFO] log WebSocket server started
+[2026-11-17T10:21:07.153Z] [INFO] log Relay server initialization completed
+[2026-11-17T10:21:07.158Z] [INFO] log MCP Client initialized at port: 9002
+[2026-11-17T10:21:07.519Z] [INFO] log Unity MCP Relay server started | Port: 9002 | Endpoints: /mcp/start-server, /mcp/stop-server, /mcp/server-status, /mcp/call-tool
+[2026-11-17T10:21:07.824Z] [INFO] log Unity client connected with ID: editor-62140-0hfr8w (relay 1.0.12-build.100)
+[2026-11-17T10:21:07.825Z] [INFO] connection.established clientId=editor-62140-0hfr8w port=9001
+[2026-11-17T10:21:07.893Z] [INFO] log [shell-env] PATH augmented with shell environment (16 entries)
+[2026-11-17T10:23:14.579Z] [DEBUG] log Relay->Editor communication is blocked
+[2026-11-17T10:23:14.580Z] [DEBUG] acp.queue.pause depth=0
+[2026-11-17T10:23:14.581Z] [INFO] log Client disconnected - blocking and caching for recovery
+[2026-11-17T10:23:14.582Z] [WARN] connection.lost clientId=null
+[2026-11-17T10:23:14.583Z] [WARN] log Client disconnected - sessions will persist until auto-shutdown, reason: Client disconnected
+[2026-11-17T10:23:14.584Z] [INFO] log Auto-shutdown timer started due to client disconnection
+[2026-11-17T10:26:14.663Z] [INFO] log Auto-shutdown timer fired after 180s inactivity, shutting down: Dedicated client disconnected
+[2026-11-17T10:26:14.683Z] [INFO] log Shutdown: Initiating graceful shutdown: Dedicated client disconnected
+[2026-11-17T11:25:18.629Z] [INFO] relay.startup port=9001 mcpClientPort=9002 editorPid=62140
+[2026-11-17T11:25:18.637Z] [INFO] log === RELAY SERVER STARTED === (unity-ai-relay v1.0.12-build.100)
+[2026-11-17T11:25:18.746Z] [INFO] log TLS trust: NODE_USE_SYSTEM_CA=on systemCAs=0 bundledCAs=118
+[2026-11-17T11:25:18.747Z] [INFO] log Starting relay server...
+[2026-11-17T11:25:18.747Z] [INFO] log Command line arguments: ["bun","/$bunfs/root/relay_mac_x64","--relay","--port","9001","--mcp-client-port","9002","--editor-pid","62140","--shutdown-delay","180","--log-dir","/Users/admin/Downloads/vr ravanhatta/VRRavanhatta/Logs"]
+[2026-11-17T11:25:18.748Z] [INFO] log Parsed config: {"port":9001,"mcpClientPort":9002,"editorPid":"62140","shutdownDelaySeconds":180}
+[2026-11-17T11:25:18.768Z] [INFO] log Initializing relay components...
+[2026-11-17T11:25:18.769Z] [INFO] log Creating RelayEditor...
+[2026-11-17T11:25:18.787Z] [INFO] log WebSocket server started
+[2026-11-17T11:25:18.790Z] [INFO] log Relay server initialization completed
+[2026-11-17T11:25:18.791Z] [INFO] log MCP Client initialized at port: 9002
+[2026-11-17T11:25:18.820Z] [INFO] log Unity MCP Relay server started | Port: 9002 | Endpoints: /mcp/start-server, /mcp/stop-server, /mcp/server-status, /mcp/call-tool
+[2026-11-17T11:25:18.926Z] [INFO] log Unity client connected with ID: editor-62140-1akimq (relay 1.0.12-build.100)
+[2026-11-17T11:25:18.926Z] [INFO] connection.established clientId=editor-62140-1akimq port=9001
+[2026-11-17T11:25:18.985Z] [INFO] log [shell-env] PATH augmented with shell environment (16 entries)
+[2026-11-17T11:27:53.683Z] [INFO] log Domain reload signal received from client editor-62140-1akimq
+[2026-11-17T11:27:53.704Z] [DEBUG] log Relay->Editor communication is blocked
+[2026-11-17T11:27:53.707Z] [DEBUG] acp.queue.pause depth=0
+[2026-11-17T11:27:59.534Z] [DEBUG] log Relay->Editor communication is blocked
+[2026-11-17T11:27:59.536Z] [DEBUG] acp.queue.pause depth=0
+[2026-11-17T11:27:59.538Z] [INFO] log Client disconnected - blocking and caching for recovery
+[2026-11-17T11:27:59.539Z] [WARN] connection.lost clientId=null
+[2026-11-17T11:27:59.541Z] [WARN] log Client disconnected - sessions will persist until auto-shutdown, reason: Client disconnected
+[2026-11-17T11:27:59.545Z] [INFO] log Auto-shutdown timer started due to client disconnection
+[2026-11-17T11:29:41.037Z] [DEBUG] log Relay->Editor communication is unblocked
+[2026-11-17T11:29:41.041Z] [INFO] log Unity client connected with ID: editor-62140-bh6vye (relay 1.0.12-build.100)
+[2026-11-17T11:29:41.049Z] [INFO] connection.established clientId=editor-62140-bh6vye port=9001
+[2026-11-17T11:29:48.582Z] [DEBUG] log Relay->Editor communication is blocked
+[2026-11-17T11:29:48.588Z] [DEBUG] acp.queue.pause depth=0
+[2026-11-17T11:29:48.590Z] [INFO] log Client disconnected - blocking and caching for recovery
+[2026-11-17T11:29:48.592Z] [WARN] connection.lost clientId=null
+[2026-11-17T11:29:48.592Z] [WARN] log Client disconnected - sessions will persist until auto-shutdown, reason: Client disconnected
+[2026-11-17T11:29:48.595Z] [INFO] log Auto-shutdown timer started due to client disconnection
+[2026-11-17T11:29:56.152Z] [INFO] log HTTP request | GET /
+[2026-11-17T11:29:56.162Z] [WARN] log 404 Not Found | GET /
+[2026-11-17T11:29:56.778Z] [INFO] log HTTP request | GET /
+[2026-11-17T11:29:56.779Z] [WARN] log 404 Not Found | GET /
+[2026-11-17T11:29:56.997Z] [INFO] log HTTP request | GET /
+[2026-11-17T11:29:56.999Z] [WARN] log 404 Not Found | GET /
+[2026-11-17T11:29:57.291Z] [INFO] log HTTP request | GET /
+[2026-11-17T11:29:57.292Z] [WARN] log 404 Not Found | GET /
+[2026-11-17T11:29:57.564Z] [INFO] log HTTP request | GET /
+[2026-11-17T11:29:57.567Z] [WARN] log 404 Not Found | GET /
+[2026-11-17T11:29:57.823Z] [INFO] log HTTP request | GET /
+[2026-11-17T11:29:57.825Z] [WARN] log 404 Not Found | GET /
+[2026-11-17T11:29:58.145Z] [INFO] log HTTP request | GET /
+[2026-11-17T11:29:58.147Z] [WARN] log 404 Not Found | GET /
+[2026-11-17T11:29:58.454Z] [INFO] log HTTP request | GET /
+[2026-11-17T11:29:58.457Z] [WARN] log 404 Not Found | GET /
+[2026-11-17T11:29:58.745Z] [INFO] log HTTP request | GET /
+[2026-11-17T11:29:58.746Z] [WARN] log 404 Not Found | GET /
+[2026-11-17T11:29:59.165Z] [INFO] log HTTP request | GET /
+[2026-11-17T11:29:59.166Z] [WARN] log 404 Not Found | GET /
+[2026-11-17T11:29:59.693Z] [INFO] log HTTP request | GET /
+[2026-11-17T11:29:59.694Z] [WARN] log 404 Not Found | GET /
+[2026-11-17T11:29:59.951Z] [INFO] log HTTP request | GET /
+[2026-11-17T11:29:59.952Z] [WARN] log 404 Not Found | GET /
+[2026-11-17T11:30:00.230Z] [INFO] log HTTP request | GET /
+[2026-11-17T11:30:00.231Z] [WARN] log 404 Not Found | GET /
+[2026-11-17T11:30:00.494Z] [INFO] log HTTP request | GET /
+[2026-11-17T11:30:00.495Z] [WARN] log 404 Not Found | GET /
+[2026-11-17T11:30:00.791Z] [INFO] log HTTP request | GET /
+[2026-11-17T11:30:00.792Z] [WARN] log 404 Not Found | GET /
+[2026-11-17T11:30:01.101Z] [INFO] log HTTP request | GET /
+[2026-11-17T11:30:01.103Z] [WARN] log 404 Not Found | GET /
+[2026-11-17T11:30:01.350Z] [INFO] log HTTP request | GET /
+[2026-11-17T11:30:01.352Z] [WARN] log 404 Not Found | GET /
+[2026-11-17T11:30:01.607Z] [INFO] log HTTP request | GET /
+[2026-11-17T11:30:01.609Z] [WARN] log 404 Not Found | GET /
+[2026-11-17T11:30:01.846Z] [INFO] log HTTP request | GET /
+[2026-11-17T11:30:01.847Z] [WARN] log 404 Not Found | GET /
+[2026-11-17T11:30:02.081Z] [INFO] log HTTP request | GET /
+[2026-11-17T11:30:02.082Z] [WARN] log 404 Not Found | GET /
+[2026-11-17T11:30:02.308Z] [INFO] log HTTP request | GET /
+[2026-11-17T11:30:02.311Z] [WARN] log 404 Not Found | GET /
+[2026-11-17T11:30:02.533Z] [INFO] log HTTP request | GET /
+[2026-11-17T11:30:02.535Z] [WARN] log 404 Not Found | GET /
+[2026-11-17T11:30:02.937Z] [INFO] log HTTP request | GET /
+[2026-11-17T11:30:02.938Z] [WARN] log 404 Not Found | GET /
+[2026-11-17T11:30:03.199Z] [INFO] log HTTP request | GET /
+[2026-11-17T11:30:03.200Z] [WARN] log 404 Not Found | GET /
+[2026-11-17T11:30:03.485Z] [INFO] log HTTP request | GET /
+[2026-11-17T11:30:03.522Z] [WARN] log 404 Not Found | GET /
+[2026-11-17T11:30:03.862Z] [INFO] log HTTP request | GET /
+[2026-11-17T11:30:03.863Z] [WARN] log 404 Not Found | GET /
+[2026-11-17T11:30:04.241Z] [INFO] log HTTP request | GET /
+[2026-11-17T11:30:04.242Z] [WARN] log 404 Not Found | GET /
+[2026-11-17T11:30:04.455Z] [INFO] log HTTP request | GET /
+[2026-11-17T11:30:04.456Z] [WARN] log 404 Not Found | GET /
+[2026-11-17T11:30:04.669Z] [INFO] log HTTP request | GET /
+[2026-11-17T11:30:04.669Z] [WARN] log 404 Not Found | GET /
+[2026-11-17T11:30:04.888Z] [INFO] log HTTP request | GET /
+[2026-11-17T11:30:04.889Z] [WARN] log 404 Not Found | GET /
+[2026-11-17T11:30:05.133Z] [INFO] log HTTP request | GET /
+[2026-11-17T11:30:05.135Z] [WARN] log 404 Not Found | GET /
+[2026-11-17T11:30:05.395Z] [INFO] log HTTP request | GET /
+[2026-11-17T11:30:05.396Z] [WARN] log 404 Not Found | GET /
+[2026-11-17T11:30:05.617Z] [INFO] log HTTP request | GET /
+[2026-11-17T11:30:05.618Z] [WARN] log 404 Not Found | GET /
+[2026-11-17T11:30:05.843Z] [INFO] log HTTP request | GET /
+[2026-11-17T11:30:05.845Z] [WARN] log 404 Not Found | GET /
+[2026-11-17T11:30:06.139Z] [INFO] log HTTP request | GET /
+[2026-11-17T11:30:06.140Z] [WARN] log 404 Not Found | GET /
+[2026-11-17T11:30:06.411Z] [INFO] log HTTP request | GET /
+[2026-11-17T11:30:06.412Z] [WARN] log 404 Not Found | GET /
+[2026-11-17T11:30:06.670Z] [INFO] log HTTP request | GET /
+[2026-11-17T11:30:06.670Z] [WARN] log 404 Not Found | GET /
+[2026-11-17T11:30:06.903Z] [INFO] log HTTP request | GET /
+[2026-11-17T11:30:06.909Z] [WARN] log 404 Not Found | GET /
+[2026-11-17T11:30:07.186Z] [INFO] log HTTP request | GET /
+[2026-11-17T11:30:07.187Z] [WARN] log 404 Not Found | GET /
+[2026-11-17T11:30:07.416Z] [INFO] log HTTP request | GET /
+[2026-11-17T11:30:07.417Z] [WARN] log 404 Not Found | GET /
+[2026-11-17T11:30:07.681Z] [INFO] log HTTP request | GET /
+[2026-11-17T11:30:07.685Z] [WARN] log 404 Not Found | GET /
+[2026-11-17T11:30:08.005Z] [INFO] log HTTP request | GET /
+[2026-11-17T11:30:08.009Z] [WARN] log 404 Not Found | GET /
+[2026-11-17T11:30:08.305Z] [INFO] log HTTP request | GET /
+[2026-11-17T11:30:08.317Z] [WARN] log 404 Not Found | GET /
+[2026-11-17T11:30:08.665Z] [INFO] log HTTP request | GET /
+[2026-11-17T11:30:08.666Z] [WARN] log 404 Not Found | GET /
+[2026-11-17T11:30:08.888Z] [INFO] log HTTP request | GET /
+[2026-11-17T11:30:08.889Z] [WARN] log 404 Not Found | GET /
+[2026-11-17T11:30:09.111Z] [INFO] log HTTP request | GET /
+[2026-11-17T11:30:09.112Z] [WARN] log 404 Not Found | GET /
+[2026-11-17T11:30:09.444Z] [INFO] log HTTP request | GET /
+[2026-11-17T11:30:09.445Z] [WARN] log 404 Not Found | GET /
+[2026-11-17T11:30:09.664Z] [INFO] log HTTP request | GET /
+[2026-11-17T11:30:09.667Z] [WARN] log 404 Not Found | GET /
+[2026-11-17T11:30:09.939Z] [INFO] log HTTP request | GET /
+[2026-11-17T11:30:09.940Z] [WARN] log 404 Not Found | GET /
+[2026-11-17T11:30:10.234Z] [INFO] log HTTP request | GET /
+[2026-11-17T11:30:10.235Z] [WARN] log 404 Not Found | GET /
+[2026-11-17T11:30:10.487Z] [INFO] log HTTP request | GET /
+[2026-11-17T11:30:10.488Z] [WARN] log 404 Not Found | GET /
+[2026-11-17T11:30:10.722Z] [INFO] log HTTP request | GET /
+[2026-11-17T11:30:10.723Z] [WARN] log 404 Not Found | GET /
+[2026-11-17T11:30:10.936Z] [INFO] log HTTP request | GET /
+[2026-11-17T11:30:10.936Z] [WARN] log 404 Not Found | GET /
+[2026-11-17T11:30:11.212Z] [INFO] log HTTP request | GET /
+[2026-11-17T11:30:11.213Z] [WARN] log 404 Not Found | GET /
+[2026-11-17T11:30:11.532Z] [INFO] log HTTP request | GET /
+[2026-11-17T11:30:11.534Z] [WARN] log 404 Not Found | GET /
+[2026-11-17T11:30:11.753Z] [INFO] log HTTP request | GET /
+[2026-11-17T11:30:11.755Z] [WARN] log 404 Not Found | GET /
+[2026-11-17T11:30:11.994Z] [INFO] log HTTP request | GET /
+[2026-11-17T11:30:11.996Z] [WARN] log 404 Not Found | GET /
+[2026-11-17T11:30:12.588Z] [INFO] log HTTP request | GET /
+[2026-11-17T11:30:12.589Z] [WARN] log 404 Not Found | GET /
+[2026-11-17T11:30:12.822Z] [INFO] log HTTP request | GET /
+[2026-11-17T11:30:12.823Z] [WARN] log 404 Not Found | GET /
+[2026-11-17T11:30:13.065Z] [INFO] log HTTP request | GET /
+[2026-11-17T11:30:13.066Z] [WARN] log 404 Not Found | GET /
+[2026-11-17T11:30:13.350Z] [INFO] log HTTP request | GET /
+[2026-11-17T11:30:13.352Z] [WARN] log 404 Not Found | GET /
+[2026-11-17T11:30:13.638Z] [INFO] log HTTP request | GET /
+[2026-11-17T11:30:13.640Z] [WARN] log 404 Not Found | GET /
+[2026-11-17T11:30:13.857Z] [INFO] log HTTP request | GET /
+[2026-11-17T11:30:13.860Z] [WARN] log 404 Not Found | GET /
+[2026-11-17T11:30:14.098Z] [INFO] log HTTP request | GET /
+[2026-11-17T11:30:14.101Z] [WARN] log 404 Not Found | GET /
+[2026-11-17T11:30:14.343Z] [INFO] log HTTP request | GET /
+[2026-11-17T11:30:14.344Z] [WARN] log 404 Not Found | GET /
+[2026-11-17T11:30:14.600Z] [INFO] log HTTP request | GET /
+[2026-11-17T11:30:14.601Z] [WARN] log 404 Not Found | GET /
+[2026-11-17T11:30:14.848Z] [INFO] log HTTP request | GET /
+[2026-11-17T11:30:14.849Z] [WARN] log 404 Not Found | GET /
+[2026-11-17T11:30:15.090Z] [INFO] log HTTP request | GET /
+[2026-11-17T11:30:15.092Z] [WARN] log 404 Not Found | GET /
+[2026-11-17T11:30:15.361Z] [INFO] log HTTP request | GET /
+[2026-11-17T11:30:15.363Z] [WARN] log 404 Not Found | GET /
+[2026-11-17T11:30:15.676Z] [INFO] log HTTP request | GET /
+[2026-11-17T11:30:15.677Z] [WARN] log 404 Not Found | GET /
+[2026-11-17T11:30:16.064Z] [INFO] log HTTP request | GET /
+[2026-11-17T11:30:16.066Z] [WARN] log 404 Not Found | GET /
+[2026-11-17T11:30:16.282Z] [INFO] log HTTP request | GET /
+[2026-11-17T11:30:16.283Z] [WARN] log 404 Not Found | GET /
+[2026-11-17T11:30:16.554Z] [INFO] log HTTP request | GET /
+[2026-11-17T11:30:16.555Z] [WARN] log 404 Not Found | GET /
+[2026-11-17T11:30:16.801Z] [INFO] log HTTP request | GET /
+[2026-11-17T11:30:16.803Z] [WARN] log 404 Not Found | GET /
+[2026-11-17T11:30:17.050Z] [INFO] log HTTP request | GET /
+[2026-11-17T11:30:17.051Z] [WARN] log 404 Not Found | GET /
+[2026-11-17T11:30:17.266Z] [INFO] log HTTP request | GET /
+[2026-11-17T11:30:17.267Z] [WARN] log 404 Not Found | GET /
+[2026-11-17T11:30:17.482Z] [INFO] log HTTP request | GET /
+[2026-11-17T11:30:17.483Z] [WARN] log 404 Not Found | GET /
+[2026-11-17T11:30:17.723Z] [INFO] log HTTP request | GET /
+[2026-11-17T11:30:17.724Z] [WARN] log 404 Not Found | GET /
+[2026-11-17T11:30:17.991Z] [INFO] log HTTP request | GET /
+[2026-11-17T11:30:17.992Z] [WARN] log 404 Not Found | GET /
+[2026-11-17T11:30:18.207Z] [INFO] log HTTP request | GET /
+[2026-11-17T11:30:18.208Z] [WARN] log 404 Not Found | GET /
+[2026-11-17T11:30:18.436Z] [INFO] log HTTP request | GET /
+[2026-11-17T11:30:18.438Z] [WARN] log 404 Not Found | GET /
+[2026-11-17T11:30:18.663Z] [INFO] log HTTP request | GET /
+[2026-11-17T11:30:18.664Z] [WARN] log 404 Not Found | GET /
+[2026-11-17T11:30:18.892Z] [INFO] log HTTP request | GET /
+[2026-11-17T11:30:18.894Z] [WARN] log 404 Not Found | GET /
+[2026-11-17T11:30:19.159Z] [INFO] log HTTP request | GET /
+[2026-11-17T11:30:19.161Z] [WARN] log 404 Not Found | GET /
+[2026-11-17T11:30:19.398Z] [INFO] log HTTP request | GET /
+[2026-11-17T11:30:19.399Z] [WARN] log 404 Not Found | GET /
+[2026-11-17T11:30:19.616Z] [INFO] relay.startup port=9002 mcpClientPort=9003 editorPid=62140
+[2026-11-17T11:30:19.621Z] [INFO] log === RELAY SERVER STARTED === (unity-ai-relay v1.0.12-build.100)
+[2026-11-17T11:30:19.628Z] [INFO] log HTTP request | GET /
+[2026-11-17T11:30:19.632Z] [WARN] log 404 Not Found | GET /
+[2026-11-17T11:30:19.802Z] [INFO] log TLS trust: NODE_USE_SYSTEM_CA=on systemCAs=0 bundledCAs=118
+[2026-11-17T11:30:19.804Z] [INFO] log Starting relay server...
+[2026-11-17T11:30:19.805Z] [INFO] log Command line arguments: ["bun","/$bunfs/root/relay_mac_x64","--relay","--port","9002","--mcp-client-port","9003","--editor-pid","62140","--shutdown-delay","180","--log-dir","/Users/admin/Downloads/vr ravanhatta/VRRavanhatta/Logs"]
+[2026-11-17T11:30:19.806Z] [INFO] log Parsed config: {"port":9002,"mcpClientPort":9003,"editorPid":"62140","shutdownDelaySeconds":180}
+[2026-11-17T11:30:19.847Z] [INFO] log HTTP request | GET /
+[2026-11-17T11:30:19.849Z] [WARN] log 404 Not Found | GET /
+[2026-11-17T11:30:19.940Z] [INFO] log Initializing relay components...
+[2026-11-17T11:30:19.942Z] [INFO] log Creating RelayEditor...
+[2026-11-17T11:30:19.998Z] [INFO] log WebSocket server started
+[2026-11-17T11:30:20.002Z] [INFO] log Relay server initialization completed
+[2026-11-17T11:30:20.040Z] [INFO] log MCP Client initialized at port: 9003
+[2026-11-17T11:30:20.196Z] [INFO] log Unity MCP Relay server started | Port: 9003 | Endpoints: /mcp/start-server, /mcp/stop-server, /mcp/server-status, /mcp/call-tool
+[2026-11-17T11:30:20.284Z] [INFO] log Unity client connected with ID: editor-62140-7zbf9b (relay 1.0.12-build.100)
+[2026-11-17T11:30:20.285Z] [INFO] connection.established clientId=editor-62140-7zbf9b port=9002
+[2026-11-17T11:30:20.319Z] [INFO] log [shell-env] PATH augmented with shell environment (16 entries)
+[2026-11-17T11:32:48.681Z] [INFO] log Auto-shutdown timer fired after 180s inactivity, shutting down: Dedicated client disconnected
+[2026-11-17T11:32:48.709Z] [INFO] log Shutdown: Initiating graceful shutdown: Dedicated client disconnected
+[2026-11-17T11:34:13.197Z] [DEBUG] log Relay->Editor communication is blocked
+[2026-11-17T11:34:13.201Z] [DEBUG] acp.queue.pause depth=0
+[2026-11-17T11:34:13.208Z] [WARN] connection.lost clientId=null
+[2026-11-17T11:34:13.205Z] [INFO] log Client disconnected - blocking and caching for recovery
+[2026-11-17T11:34:13.211Z] [INFO] log Auto-shutdown timer started due to client disconnection
+[2026-11-17T11:34:13.209Z] [WARN] log Client disconnected - sessions will persist until auto-shutdown, reason: Client disconnected
+[2026-11-17T11:37:13.246Z] [INFO] log Auto-shutdown timer fired after 180s inactivity, shutting down: Dedicated client disconnected
+[2026-11-17T11:37:13.269Z] [INFO] log Shutdown: Initiating graceful shutdown: Dedicated client disconnected
+[2026-11-17T13:35:38.634Z] [INFO] log === RELAY SERVER STARTED === (unity-ai-relay v1.0.12-build.100)
+[2026-11-17T13:35:38.624Z] [INFO] relay.startup port=9001 mcpClientPort=9002 editorPid=73405
+[2026-11-17T13:35:38.829Z] [INFO] log TLS trust: NODE_USE_SYSTEM_CA=on systemCAs=0 bundledCAs=118
+[2026-11-17T13:35:38.830Z] [INFO] log Starting relay server...
+[2026-11-17T13:35:38.830Z] [INFO] log Command line arguments: ["bun","/$bunfs/root/relay_mac_x64","--relay","--port","9001","--mcp-client-port","9002","--editor-pid","73405","--shutdown-delay","180","--log-dir","/Users/admin/Downloads/vr ravanhatta/VRRavanhatta/Logs"]
+[2026-11-17T13:35:38.831Z] [INFO] log Parsed config: {"port":9001,"mcpClientPort":9002,"editorPid":"73405","shutdownDelaySeconds":180}
+[2026-11-17T13:35:38.867Z] [INFO] log Initializing relay components...
+[2026-11-17T13:35:38.868Z] [INFO] log Creating RelayEditor...
+[2026-11-17T13:35:38.919Z] [INFO] log WebSocket server started
+[2026-11-17T13:35:38.921Z] [INFO] log Relay server initialization completed
+[2026-11-17T13:35:38.934Z] [INFO] log MCP Client initialized at port: 9002
+[2026-11-17T13:35:39.017Z] [INFO] log Unity MCP Relay server started | Port: 9002 | Endpoints: /mcp/start-server, /mcp/stop-server, /mcp/server-status, /mcp/call-tool
+[2026-11-17T13:35:39.116Z] [INFO] log Unity client connected with ID: editor-73405-ujis0q (relay 1.0.12-build.100)
+[2026-11-17T13:35:39.122Z] [INFO] connection.established clientId=editor-73405-ujis0q port=9001
+[2026-11-17T13:35:39.215Z] [INFO] log [shell-env] PATH augmented with shell environment (16 entries)
+[2026-11-17T16:05:30.167Z] [DEBUG] log Relay->Editor communication is blocked
+[2026-11-17T16:05:30.368Z] [DEBUG] acp.queue.pause depth=0
+[2026-11-17T16:05:30.378Z] [INFO] log Client disconnected - blocking and caching for recovery
+[2026-11-17T16:05:30.391Z] [WARN] connection.lost clientId=null
+[2026-11-17T16:05:30.398Z] [WARN] log Client disconnected - sessions will persist until auto-shutdown, reason: Client disconnected
+[2026-11-17T16:05:30.409Z] [INFO] log Auto-shutdown timer started due to client disconnection
+[2026-11-17T16:08:30.501Z] [INFO] log Auto-shutdown timer fired after 180s inactivity, shutting down: Dedicated client disconnected
+[2026-11-17T16:08:30.571Z] [INFO] log Shutdown: Initiating graceful shutdown: Dedicated client disconnected
+[2026-11-18T23:26:09.036Z] [INFO] relay.startup port=9001 mcpClientPort=9002 editorPid=11512
+[2026-11-18T23:26:09.047Z] [INFO] log === RELAY SERVER STARTED === (unity-ai-relay v1.0.12-build.100)
+[2026-11-18T23:26:09.179Z] [INFO] log TLS trust: NODE_USE_SYSTEM_CA=on systemCAs=0 bundledCAs=118
+[2026-11-18T23:26:09.180Z] [INFO] log Starting relay server...
+[2026-11-18T23:26:09.181Z] [INFO] log Command line arguments: ["bun","/$bunfs/root/relay_mac_x64","--relay","--port","9001","--mcp-client-port","9002","--editor-pid","11512","--shutdown-delay","180","--log-dir","/Users/admin/Downloads/vr ravanhatta/VRRavanhatta/Logs"]
+[2026-11-18T23:26:09.182Z] [INFO] log Parsed config: {"port":9001,"mcpClientPort":9002,"editorPid":"11512","shutdownDelaySeconds":180}
+[2026-11-18T23:26:09.222Z] [INFO] log Initializing relay components...
+[2026-11-18T23:26:09.226Z] [INFO] log Creating RelayEditor...
+[2026-11-18T23:26:09.263Z] [INFO] log WebSocket server started
+[2026-11-18T23:26:09.280Z] [INFO] log Relay server initialization completed
+[2026-11-18T23:26:09.281Z] [INFO] log MCP Client initialized at port: 9002
+[2026-11-18T23:26:09.318Z] [INFO] log Unity MCP Relay server started | Port: 9002 | Endpoints: /mcp/start-server, /mcp/stop-server, /mcp/server-status, /mcp/call-tool
+[2026-11-18T23:26:09.498Z] [INFO] log Unity client connected with ID: editor-11512-r0p0kn (relay 1.0.12-build.100)
+[2026-11-18T23:26:09.500Z] [INFO] connection.established clientId=editor-11512-r0p0kn port=9001
+[2026-11-18T23:26:09.604Z] [INFO] log [shell-env] PATH augmented with shell environment (16 entries)
+[2026-11-18T23:45:59.537Z] [DEBUG] log Relay->Editor communication is blocked
+[2026-11-18T23:45:59.554Z] [DEBUG] acp.queue.pause depth=0
+[2026-11-18T23:45:59.557Z] [INFO] log Client disconnected - blocking and caching for recovery
+[2026-11-18T23:45:59.563Z] [WARN] connection.lost clientId=null
+[2026-11-18T23:45:59.565Z] [WARN] log Client disconnected - sessions will persist until auto-shutdown, reason: Client disconnected
+[2026-11-18T23:45:59.568Z] [INFO] log Auto-shutdown timer started due to client disconnection
+[2026-11-18T23:48:59.577Z] [INFO] log Auto-shutdown timer fired after 180s inactivity, shutting down: Dedicated client disconnected
+[2026-11-18T23:48:59.585Z] [INFO] log Shutdown: Initiating graceful shutdown: Dedicated client disconnected
+[2026-11-20T10:07:19.376Z] [INFO] relay.startup port=9001 mcpClientPort=9002 editorPid=56225
+[2026-11-20T10:07:19.387Z] [INFO] log === RELAY SERVER STARTED === (unity-ai-relay v1.0.12-build.100)
+[2026-11-20T10:07:19.623Z] [INFO] log TLS trust: NODE_USE_SYSTEM_CA=on systemCAs=0 bundledCAs=118
+[2026-11-20T10:07:19.624Z] [INFO] log Starting relay server...
+[2026-11-20T10:07:19.624Z] [INFO] log Command line arguments: ["bun","/$bunfs/root/relay_mac_x64","--relay","--port","9001","--mcp-client-port","9002","--editor-pid","56225","--shutdown-delay","180","--log-dir","/Users/admin/Downloads/vr ravanhatta/VRRavanhatta/Logs"]
+[2026-11-20T10:07:19.625Z] [INFO] log Parsed config: {"port":9001,"mcpClientPort":9002,"editorPid":"56225","shutdownDelaySeconds":180}
+[2026-11-20T10:07:19.656Z] [INFO] log Initializing relay components...
+[2026-11-20T10:07:19.657Z] [INFO] log Creating RelayEditor...
+[2026-11-20T10:07:19.692Z] [INFO] log WebSocket server started
+[2026-11-20T10:07:19.694Z] [INFO] log Relay server initialization completed
+[2026-11-20T10:07:19.695Z] [INFO] log MCP Client initialized at port: 9002
+[2026-11-20T10:07:19.732Z] [INFO] log Unity MCP Relay server started | Port: 9002 | Endpoints: /mcp/start-server, /mcp/stop-server, /mcp/server-status, /mcp/call-tool
+[2026-11-20T10:07:19.769Z] [INFO] log Unity client connected with ID: editor-56225-8t5dr3 (relay 1.0.12-build.100)
+[2026-11-20T10:07:19.770Z] [INFO] connection.established clientId=editor-56225-8t5dr3 port=9001
+[2026-11-20T10:07:19.976Z] [INFO] log [shell-env] PATH augmented with shell environment (16 entries)
+[2026-11-20T10:20:49.501Z] [INFO] log Domain reload signal received from client editor-56225-8t5dr3
+[2026-11-20T10:20:49.565Z] [DEBUG] log Relay->Editor communication is blocked
+[2026-11-20T10:20:49.576Z] [DEBUG] acp.queue.pause depth=0
+[2026-11-20T10:21:20.427Z] [DEBUG] log Relay->Editor communication is blocked
+[2026-11-20T10:21:20.435Z] [DEBUG] acp.queue.pause depth=0
+[2026-11-20T10:21:20.440Z] [INFO] log Client disconnected - blocking and caching for recovery
+[2026-11-20T10:21:20.468Z] [WARN] connection.lost clientId=null
+[2026-11-20T10:21:20.492Z] [WARN] log Client disconnected - sessions will persist until auto-shutdown, reason: Client disconnected
+[2026-11-20T10:21:20.524Z] [INFO] log Auto-shutdown timer started due to client disconnection
+[2026-11-20T10:24:20.850Z] [INFO] log Auto-shutdown timer fired after 180s inactivity, shutting down: Dedicated client disconnected
+[2026-11-20T10:24:20.883Z] [INFO] log Shutdown: Initiating graceful shutdown: Dedicated client disconnected
+[2026-11-20T10:32:54.568Z] [INFO] relay.startup port=9001 mcpClientPort=9002 editorPid=56225
+[2026-11-20T10:32:54.579Z] [INFO] log === RELAY SERVER STARTED === (unity-ai-relay v1.0.12-build.100)
+[2026-11-20T10:32:54.708Z] [INFO] log TLS trust: NODE_USE_SYSTEM_CA=on systemCAs=0 bundledCAs=118
+[2026-11-20T10:32:54.710Z] [INFO] log Starting relay server...
+[2026-11-20T10:32:54.711Z] [INFO] log Command line arguments: ["bun","/$bunfs/root/relay_mac_x64","--relay","--port","9001","--mcp-client-port","9002","--editor-pid","56225","--shutdown-delay","180","--log-dir","/Users/admin/Downloads/vr ravanhatta/VRRavanhatta/Logs"]
+[2026-11-20T10:32:54.712Z] [INFO] log Parsed config: {"port":9001,"mcpClientPort":9002,"editorPid":"56225","shutdownDelaySeconds":180}
+[2026-11-20T10:32:54.744Z] [INFO] log Initializing relay components...
+[2026-11-20T10:32:54.745Z] [INFO] log Creating RelayEditor...
+[2026-11-20T10:32:54.770Z] [INFO] log WebSocket server started
+[2026-11-20T10:32:54.771Z] [INFO] log Relay server initialization completed
+[2026-11-20T10:32:54.773Z] [INFO] log MCP Client initialized at port: 9002
+[2026-11-20T10:32:54.811Z] [INFO] log Unity MCP Relay server started | Port: 9002 | Endpoints: /mcp/start-server, /mcp/stop-server, /mcp/server-status, /mcp/call-tool
+[2026-11-20T10:32:54.919Z] [INFO] log Unity client connected with ID: editor-56225-hoas02 (relay 1.0.12-build.100)
+[2026-11-20T10:32:54.920Z] [INFO] connection.established clientId=editor-56225-hoas02 port=9001
+[2026-11-20T10:32:55.023Z] [INFO] log [shell-env] PATH augmented with shell environment (16 entries)
+[2026-11-20T10:34:05.414Z] [INFO] log Shutdown: Initiating graceful shutdown: SIGTERM received

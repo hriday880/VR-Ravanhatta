@@ -1,0 +1,30 @@
+[
+  {
+    "timestamp": "2026-09-30T13:50:10.061Z",
+    "math": {
+      "hz": "235.29",
+      "db": "-22.32",
+      "centroid": "1402.68",
+      "timbre": "Warm/Dark Timbre"
+    },
+    "psyche": {
+      "svara": "Re Komal",
+      "navarasa": "Karuna (Compassion)",
+      "modern": "Empathy, Melancholy, Parasympathetic activation"
+    }
+  },
+  {
+    "timestamp": "2026-09-30T13:50:27.973Z",
+    "math": {
+      "hz": "275.86",
+      "db": "-19.39",
+      "centroid": "2345.56",
+      "timbre": "Bright Timbre"
+    },
+    "psyche": {
+      "svara": "Ga Shuddha",
+      "navarasa": "Shringara (Love)",
+      "modern": "Dopaminergic reward, Bonding, Positive affect"
+    }
+  }
+]

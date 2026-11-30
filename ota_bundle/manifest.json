@@ -1,0 +1,16 @@
+{
+  "version": "1.3.0",
+  "madhyaSaHz": 294.24,
+  "mandraSaHz": 147.12,
+  "droneLevel": 0.28,
+  "tarabLevel": 0.24,
+  "useViolinSound": true,
+  "shoulderRestMode": true,
+  "shoulderPitch": -12.0,
+  "shoulderYaw": 166.0,
+  "shoulderRoll": 10.0,
+  "learnModeEnabled": true,
+  "defaultStage": 1,
+  "defaultMelodyIndex": 0,
+  "apkUrl": "http://127.0.0.1:8090/Builds/VRRavanhatta-Quest.apk"
+}
