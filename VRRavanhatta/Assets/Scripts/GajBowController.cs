@@ -28,6 +28,7 @@ namespace VRRavanhatta
         public float openPinchDistance = 0.075f;
         public float closedPinchDistance = 0.018f;
 
+        [System.Serializable]
         public struct SongNote
         {
             public float duration;
@@ -36,6 +37,7 @@ namespace VRRavanhatta
             public int bowDir;
             public string finger;
             public bool phraseEndGhungroo;
+            public string verseLine;
         }
 
         public bool IsVRControllerActive { get; private set; }
@@ -62,6 +64,25 @@ namespace VRRavanhatta
         public RavanhattaSongLibrary.MelodyDefinition CurrentMelody => RavanhattaSongLibrary.GetMelody(CurrentMelodyIndex);
         public Vector3 BowTipWorldPos => bowHairTip != null ? bowHairTip.position : transform.position + transform.up * 0.25f;
         public Vector3 RightPalmWorldPos { get; private set; }
+        public Vector3 LeftWristWorldPos { get; private set; }
+        public Vector3 RightWristWorldPos { get; private set; }
+        public Quaternion LeftWristWorldRot { get; private set; } = Quaternion.identity;
+        public Quaternion RightWristWorldRot { get; private set; } = Quaternion.identity;
+        public bool HasTrackedWrists { get; private set; }
+        public bool HasTrackedLeftWrist { get; private set; }
+        public bool HasTrackedRightWrist { get; private set; }
+        public bool IsHandMeshRendered { get; private set; }
+        private bool _offlineBareHandSim;
+        public void SetOfflineBareHandSimulation(bool enable)
+        {
+            _offlineBareHandSim = enable;
+            IsBareHandsActive = enable;
+            if (!enable)
+            {
+                _hasLeftBareSkeletonBones = false;
+                _hasRightBareSkeletonBones = false;
+            }
+        }
         public Vector3 LeftIndexTipWorldPos => _leftTips[1];
         public Vector3 RightIndexTipWorldPos => _rightTips[1];
         public Vector3 LeftThumbIndexMidWorldPos => (_leftTips[0] + _leftTips[1]) * 0.5f;
@@ -211,6 +232,12 @@ namespace VRRavanhatta
         private readonly TrackedBareHand _bareRight = new TrackedBareHand();
         private readonly Vector3[] _worldLeftBones = new Vector3[QuestHandTrackingBridge.MaxHandBones];
         private readonly Vector3[] _worldRightBones = new Vector3[QuestHandTrackingBridge.MaxHandBones];
+        private readonly Vector3[] _resolvedLeftBones = new Vector3[QuestHandTrackingBridge.MaxHandBones];
+        private readonly Vector3[] _resolvedRightBones = new Vector3[QuestHandTrackingBridge.MaxHandBones];
+        private readonly Vector3[] _smoothedLeftBones = new Vector3[QuestHandTrackingBridge.MaxHandBones];
+        private readonly Vector3[] _smoothedRightBones = new Vector3[QuestHandTrackingBridge.MaxHandBones];
+        private bool _hasSmoothedLeftBones;
+        private bool _hasSmoothedRightBones;
         private Quaternion _rightBareBowOffset = Quaternion.Euler(15f, 0f, -82f);
         private Vector3 _bowHandleMetricOffset = new Vector3(0f, 0.025f, 0f);
         private Vector3 _bowHairFrogMetricOffset = new Vector3(0f, 0.04f, 0f);
@@ -228,6 +255,40 @@ namespace VRRavanhatta
         public bool useRealisticHands = true;
         private ProceduralHandMesh _leftHandMesh;
         private ProceduralHandMesh _rightHandMesh;
+        private Vector3? _leftElbowHintWorld;
+        private Vector3? _rightElbowHintWorld;
+        private Vector3? _leftWristSocketHintWorld;
+        private Vector3? _rightWristSocketHintWorld;
+
+        public void UpdateHandForearmAnchors(Vector3? leftElbowWorld, Vector3? rightElbowWorld)
+        {
+            UpdateHandForearmAnchors(leftElbowWorld, rightElbowWorld, null, null);
+        }
+
+        public void UpdateHandForearmAnchors(
+            Vector3? leftElbowWorld,
+            Vector3? rightElbowWorld,
+            Vector3? leftWristSocketWorld,
+            Vector3? rightWristSocketWorld)
+        {
+            _leftElbowHintWorld = leftElbowWorld;
+            _rightElbowHintWorld = rightElbowWorld;
+            _leftWristSocketHintWorld = leftWristSocketWorld;
+            _rightWristSocketHintWorld = rightWristSocketWorld;
+            if (!IsBareHandsActive || !useRealisticHands) return;
+            bool leftVisible = _leftPalmMarker != null && _leftPalmMarker.parent != null && _leftPalmMarker.parent.gameObject.activeSelf;
+            bool rightVisible = _rightPalmMarker != null && _rightPalmMarker.parent != null && _rightPalmMarker.parent.gameObject.activeSelf;
+            Vector3[] leftBones = instrument != null ? _resolvedLeftBones : _worldLeftBones;
+            Vector3[] rightBones = instrument != null ? _resolvedRightBones : _worldRightBones;
+            if (_leftHandMesh != null && leftVisible && _hasLeftBareSkeletonBones)
+            {
+                _leftHandMesh.UpdateMesh(leftBones, true, _leftElbowHintWorld, _leftWristSocketHintWorld);
+            }
+            if (_rightHandMesh != null && rightVisible && _hasRightBareSkeletonBones)
+            {
+                _rightHandMesh.UpdateMesh(rightBones, true, _rightElbowHintWorld, _rightWristSocketHintWorld);
+            }
+        }
 
         private static readonly int[][] FingerBoneChains =
         {
@@ -434,16 +495,11 @@ namespace VRRavanhatta
             _rightFingerLines = CreateFingerLineGroup(_handVisualRoot, "RightFingerLine", rightColor);
 
             Material skinMat = new Material(litShader);
-            Color skinCol = new Color(0.76f, 0.55f, 0.43f);
+            Color skinCol = new Color(0.43f, 0.26f, 0.16f);
             skinMat.color = skinCol;
             if (skinMat.HasProperty("_BaseColor")) skinMat.SetColor("_BaseColor", skinCol);
             if (skinMat.HasProperty("_Metallic")) skinMat.SetFloat("_Metallic", 0f);
-            if (skinMat.HasProperty("_Smoothness")) skinMat.SetFloat("_Smoothness", 0.42f);
-            if (skinMat.HasProperty("_EmissionColor"))
-            {
-                skinMat.EnableKeyword("_EMISSION");
-                skinMat.SetColor("_EmissionColor", skinCol * 0.12f);
-            }
+            if (skinMat.HasProperty("_Smoothness")) skinMat.SetFloat("_Smoothness", 0.28f);
             _leftHandMesh = new ProceduralHandMesh(_handVisualRoot, "RealisticLeftHand", skinMat);
             _rightHandMesh = new ProceduralHandMesh(_handVisualRoot, "RealisticRightHand", skinMat);
         }
@@ -601,6 +657,11 @@ namespace VRRavanhatta
                 _ghungrooSource.pitch = Random.Range(0.94f, 1.07f);
                 _ghungrooSource.PlayOneShot(_ghungrooClip, Mathf.Clamp01(volume));
             }
+            if (IsVRControllerActive && !IsBareHandsActive)
+            {
+                var rightDev = UnityEngine.XR.InputDevices.GetDeviceAtXRNode(XRNode.RightHand);
+                if (rightDev.isValid) rightDev.SendHapticImpulse(0u, Mathf.Clamp01(volume * 0.65f), 0.035f);
+            }
         }
 
         public void SetVRInputMode(VRInputMode mode)
@@ -658,8 +719,13 @@ namespace VRRavanhatta
             }
             if (!showLeft && !showRight)
             {
+                HasTrackedLeftWrist = false;
+                HasTrackedRightWrist = false;
+                HasTrackedWrists = false;
+                _hasSmoothedLeftBones = false;
+                _hasSmoothedRightBones = false;
                 SetWristPodVisibility(false);
-                UpdateAllFingerLines(Vector3.zero, Vector3.zero);
+                UpdateAllFingerLines(Vector3.zero, Vector3.zero, _worldLeftBones, _worldRightBones);
             }
             else
             {
@@ -694,6 +760,8 @@ namespace VRRavanhatta
             IsBareHandsActive = vrInputMode == VRInputMode.BareHandsOnly;
             _hasLeftBareSkeletonBones = false;
             _hasRightBareSkeletonBones = false;
+            _hasSmoothedLeftBones = false;
+            _hasSmoothedRightBones = false;
             SetHandVisualsVisible(true, true);
             TrackingModeLabel = IsBareHandsActive
                 ? "Bare Hands Only (Desktop Preview / No Ctrl)"
@@ -751,6 +819,8 @@ namespace VRRavanhatta
                         IsHandSkeletonTracked = false;
                         _hasLeftBareSkeletonBones = false;
                         _hasRightBareSkeletonBones = false;
+                        _hasSmoothedLeftBones = false;
+                        _hasSmoothedRightBones = false;
                         TrackingModeLabel = "Bare Hands Only (Show Hands to Quest)";
                         MeasuredBowSpeed = 0f;
                         SetHandVisualsVisible(false, false);
@@ -783,6 +853,8 @@ namespace VRRavanhatta
                     IsHandSkeletonTracked = false;
                     _hasLeftBareSkeletonBones = false;
                     _hasRightBareSkeletonBones = false;
+                    _hasSmoothedLeftBones = false;
+                    _hasSmoothedRightBones = false;
                     MeasuredBowSpeed = 0f;
                     SetHandVisualsVisible(false, false);
                     SyncBowBaseToInstrument();
@@ -797,6 +869,8 @@ namespace VRRavanhatta
             IsBareHandsActive = false;
             _hasLeftBareSkeletonBones = false;
             _hasRightBareSkeletonBones = false;
+            _hasSmoothedLeftBones = false;
+            _hasSmoothedRightBones = false;
 
             Vector3 worldRightPalm = xrOrigin != null ? xrOrigin.TransformPoint(rightPalmPos) : rightPalmPos;
             Quaternion worldRightRot = xrOrigin != null ? xrOrigin.rotation * rightPalmRot : rightPalmRot;
@@ -831,8 +905,17 @@ namespace VRRavanhatta
             IsBowGrasped = true; // Taped controller cradle hold
 
             // Attach Gaj bow frog ergonomically relative to Right Hand using calibrated taped-controller offset
-            transform.position = worldRightPalm;
-            transform.rotation = worldRightRot * _rightBowCalibLocalOffset;
+            Quaternion tapedRot = worldRightRot * _rightBowCalibLocalOffset;
+            RavanhattaPhysicsSolver.ResolveBowPose(
+                instrument,
+                worldRightPalm,
+                tapedRot,
+                _bowHairFrogMetricOffset,
+                _bowHairTipMetricOffset,
+                out Vector3 resolvedTapedPos
+            );
+            transform.position = resolvedTapedPos;
+            transform.rotation = tapedRot;
 
             if (rightVel.sqrMagnitude < 0.0001f && Time.deltaTime > 0f)
             {
@@ -1131,6 +1214,16 @@ namespace VRRavanhatta
                         }
                     }
 
+                    // Keep Gaj bow outside Katori coconut, Dandi neck, and Takht floor while riding above bridge
+                    RavanhattaPhysicsSolver.ResolveBowPose(
+                        instrument,
+                        targetPos,
+                        targetRot,
+                        _bowHairFrogMetricOffset,
+                        _bowHairTipMetricOffset,
+                        out targetPos
+                    );
+
                     float blend = Mathf.Clamp01(Time.deltaTime * 22f);
                     if (_bareGrabBlend01 < 0.05f)
                     {
@@ -1195,6 +1288,7 @@ namespace VRRavanhatta
             else
             {
                 _hasRightBareSkeletonBones = false;
+                _hasSmoothedRightBones = false;
                 _bareGrabBlend01 = 0f;
                 MeasuredBowSpeed = 0f;
                 SyncBowBaseToInstrument();
@@ -1222,6 +1316,7 @@ namespace VRRavanhatta
             else
             {
                 _hasLeftBareSkeletonBones = false;
+                _hasSmoothedLeftBones = false;
             }
 
             bool movingInstrumentWithLeftHand = UpdateBareHandInstrumentMove(
@@ -1519,7 +1614,8 @@ namespace VRRavanhatta
 
                 if (rightHand.isValid)
                 {
-                    float hapticAmp = Mathf.Clamp01(bowSpeed * 0.45f * pressure);
+                    float slipTex = 0.80f + 0.20f * Mathf.Sin(Time.time * 195f * Mathf.Clamp(bowSpeed, 0.3f, 2.5f));
+                    float hapticAmp = Mathf.Clamp01(bowSpeed * 0.48f * pressure * slipTex);
                     rightHand.SendHapticImpulse(0u, hapticAmp, Mathf.Clamp(Time.deltaTime, 0.01f, 0.05f));
                 }
             }
@@ -1929,43 +2025,139 @@ namespace VRRavanhatta
             Vector3 ravUp = instrument.transform.up;
             Vector3 ravFront = instrument.transform.forward;
 
-            // Shift hand posture vertically so whichever of Index/Middle/Ring stops the string rests squarely on it
+            // Left hand: cradle bamboo Dandi underneath/outer-left while active stopping fingertip presses the melody string
             float activeOffsetIdx = instrument.ActiveLeftFingerName == "Ring" ? 2f
                 : (instrument.ActiveLeftFingerName == "Middle" ? 1f : 0f);
-            Vector3 indexBase = activeFingerPos + ravUp * (activeOffsetIdx * 0.022f);
+            Vector3 indexBase = activeFingerPos + ravUp * (activeOffsetIdx * 0.021f);
 
-            // Cradle Left Palm underneath/outer-left behind the Dandi neck; Thumb anchors the inner edge while fingertips wrap over strings
-            Vector3 leftPalm = indexBase - ravFront * 0.036f + ravOuter * 0.028f - ravUp * 0.016f;
-            _leftTips[0] = leftPalm - ravOuter * 0.038f + ravFront * 0.014f + ravUp * 0.018f;
-            _leftTips[1] = indexBase + ravFront * (activeOffsetIdx == 0f ? 0.002f : 0.012f);
-            _leftTips[2] = indexBase + ravUp * -0.022f + ravFront * (activeOffsetIdx == 1f ? 0.002f : 0.012f);
-            _leftTips[3] = indexBase + ravUp * -0.044f + ravFront * (activeOffsetIdx == 2f ? 0.002f : 0.014f);
-            _leftTips[4] = indexBase + ravUp * -0.064f + ravOuter * 0.012f + ravFront * 0.012f;
+            Vector3 leftPalm = indexBase + ravOuter * 0.032f - ravFront * 0.014f - ravUp * 0.026f;
+            Vector3 leftFallbackToElbow = (ravFront * 0.60f + ravOuter * 0.50f - ravUp * 0.62f).normalized;
+            Vector3 leftToElbow = _leftElbowHintWorld.HasValue && (_leftElbowHintWorld.Value - leftPalm).sqrMagnitude > 0.0025f
+                ? Vector3.Slerp((_leftElbowHintWorld.Value - leftPalm).normalized, leftFallbackToElbow, 0.25f).normalized
+                : leftFallbackToElbow;
+            Vector3 leftWrist = leftPalm + leftToElbow * 0.056f;
 
-            Vector3 frogAnchor = bowHairFrog != null ? bowHairFrog.position : transform.position;
-            Vector3 rightPalm = frogAnchor + transform.right * 0.030f - transform.forward * 0.026f;
-            float pinchGap = Mathf.Lerp(openPinchDistance, closedPinchDistance, RightPinchStrength01);
-            _rightTips[0] = frogAnchor + transform.right * (pinchGap * 0.5f) - transform.forward * 0.014f;
-            _rightTips[1] = frogAnchor - transform.right * (pinchGap * 0.5f) - transform.forward * 0.010f;
-            _rightTips[2] = rightPalm - transform.up * 0.016f + transform.forward * 0.012f;
-            _rightTips[3] = rightPalm - transform.up * 0.032f + transform.forward * 0.014f;
-            _rightTips[4] = rightPalm - transform.up * 0.046f + transform.forward * 0.014f;
+            _leftTips[0] = indexBase + ravOuter * 0.017f - ravFront * 0.022f + ravUp * 0.014f;
+            _leftTips[1] = indexBase + ravFront * (activeOffsetIdx == 0f ? 0.003f : 0.013f);
+            _leftTips[2] = indexBase - ravUp * 0.021f + ravFront * (activeOffsetIdx == 1f ? 0.003f : 0.013f);
+            _leftTips[3] = indexBase - ravUp * 0.042f + ravFront * (activeOffsetIdx == 2f ? 0.003f : 0.014f);
+            _leftTips[4] = indexBase - ravUp * 0.061f + ravOuter * 0.010f + ravFront * 0.014f;
 
-            Vector3 leftAim = indexBase - leftPalm;
-            Vector3 leftDorsal = ravOuter - ravFront;
-            if (leftAim.sqrMagnitude > 1e-5f && leftDorsal.sqrMagnitude > 1e-5f)
+            Vector3 leftAim = (leftPalm - leftWrist).sqrMagnitude > 1e-5f
+                ? (leftPalm - leftWrist).normalized
+                : -leftFallbackToElbow;
+            Vector3 leftDorsal = Vector3.ProjectOnPlane(ravOuter * 0.80f - ravFront * 0.45f - ravUp * 0.30f, leftAim);
+            if (leftDorsal.sqrMagnitude < 1e-5f) leftDorsal = ravOuter;
+            leftDorsal.Normalize();
+            _latestLeftPalmRot = Quaternion.LookRotation(leftAim, leftDorsal);
+
+            // Right hand: anchor firmly on the red wrapped wooden bow handle (Gaj_Handle_Wrap)
+            Vector3 handleCenter = transform.position + transform.rotation * _bowHandleMetricOffset;
+            Vector3 bowHairDir = (bowHairTip != null && bowHairFrog != null && (bowHairTip.position - bowHairFrog.position).sqrMagnitude > 1e-4f)
+                ? (bowHairTip.position - bowHairFrog.position).normalized
+                : transform.up;
+
+            Vector3 bodyRight = -ravOuter;
+            Vector3 rightFallbackToElbow = (ravFront * 0.58f + bodyRight * 0.56f - Vector3.up * 0.59f).normalized;
+            Vector3 rightToElbow = _rightElbowHintWorld.HasValue && (_rightElbowHintWorld.Value - handleCenter).sqrMagnitude > 0.0025f
+                ? Vector3.Slerp((_rightElbowHintWorld.Value - handleCenter).normalized, rightFallbackToElbow, 0.25f).normalized
+                : rightFallbackToElbow;
+            Vector3 rightWrist = handleCenter + rightToElbow * 0.066f;
+            Vector3 rightPalm = Vector3.Lerp(rightWrist, handleCenter, 0.56f);
+
+            Vector3 rightAim = (handleCenter - rightWrist).sqrMagnitude > 1e-5f
+                ? (handleCenter - rightWrist).normalized
+                : -rightFallbackToElbow;
+            Vector3 rawRightDorsal = Vector3.up * 0.78f + bodyRight * 0.35f - ravFront * 0.25f;
+            Vector3 rightDorsal = Vector3.ProjectOnPlane(rawRightDorsal, rightAim);
+            if (rightDorsal.sqrMagnitude < 1e-4f) rightDorsal = Vector3.up;
+            rightDorsal.Normalize();
+            _latestRightPalmRot = Quaternion.LookRotation(rightAim, rightDorsal);
+
+            Vector3 gripWrapOut = Vector3.Cross(bowHairDir, rightDorsal);
+            if (gripWrapOut.sqrMagnitude < 1e-4f) gripWrapOut = rightAim;
+            gripWrapOut.Normalize();
+            if (Vector3.Dot(gripWrapOut, rightAim) < 0f) gripWrapOut = -gripWrapOut;
+
+            _rightTips[0] = handleCenter + bowHairDir * 0.012f - rightDorsal * 0.014f + gripWrapOut * 0.008f;
+            _rightTips[1] = handleCenter + bowHairDir * 0.022f + rightDorsal * 0.006f + gripWrapOut * 0.015f;
+            _rightTips[2] = handleCenter + bowHairDir * 0.004f - rightDorsal * 0.005f + gripWrapOut * 0.016f;
+            _rightTips[3] = handleCenter - bowHairDir * 0.014f - rightDorsal * 0.010f + gripWrapOut * 0.014f;
+            _rightTips[4] = handleCenter - bowHairDir * 0.030f - rightDorsal * 0.012f + gripWrapOut * 0.010f;
+
+            if (_offlineBareHandSim)
             {
-                _latestLeftPalmRot = Quaternion.LookRotation(leftAim.normalized, leftDorsal.normalized);
+                IsBareHandsActive = true;
+                Synthesize24BonesFromPalmAndTips(leftWrist, leftPalm, leftDorsal, _leftTips, _worldLeftBones, true);
+                Synthesize24BonesFromPalmAndTips(rightWrist, rightPalm, rightDorsal, _rightTips, _worldRightBones, false);
+                _hasLeftBareSkeletonBones = true;
+                _hasRightBareSkeletonBones = true;
+                SetHandVisualsVisible(true, true);
             }
 
-            Vector3 rightAim = frogAnchor - rightPalm;
-            Vector3 rightDorsal = -transform.forward * 0.6f + transform.right * 0.8f;
-            if (rightAim.sqrMagnitude > 1e-5f && rightDorsal.sqrMagnitude > 1e-5f)
+            if (instrument != null && !_offlineBareHandSim)
             {
-                _latestRightPalmRot = Quaternion.LookRotation(rightAim.normalized, rightDorsal.normalized);
+                leftPalm = RavanhattaPhysicsSolver.ResolveFingerAgainstDandi(instrument, leftPalm, 0.012f);
+                rightPalm = RavanhattaPhysicsSolver.ResolvePalmAgainstKatori(instrument, rightPalm, 0.018f);
+                for (int i = 0; i < 5; i++)
+                {
+                    _leftTips[i] = RavanhattaPhysicsSolver.ResolveFingerAgainstDandi(instrument, _leftTips[i], 0.005f);
+                    _rightTips[i] = RavanhattaPhysicsSolver.ResolvePalmAgainstKatori(instrument, _rightTips[i], 0.005f);
+                }
             }
-
             UpdateVisualHandPositions(leftPalm, rightPalm, RightPinchStrength01);
+        }
+
+        private static void Synthesize24BonesFromPalmAndTips(
+            Vector3 wristPos,
+            Vector3 palmPos,
+            Vector3 dorsalUp,
+            Vector3[] tips,
+            Vector3[] outBones,
+            bool isLeftHand)
+        {
+            if (outBones == null || outBones.Length < 24 || tips == null || tips.Length < 5) return;
+            Vector3 up = dorsalUp.sqrMagnitude > 1e-4f ? dorsalUp.normalized : Vector3.up;
+            Vector3 palmDir = (palmPos - wristPos).sqrMagnitude > 1e-5f ? (palmPos - wristPos).normalized : Vector3.forward;
+            Vector3 thumbSide = Vector3.Cross(up, palmDir).normalized * (isLeftHand ? 1f : -1f);
+
+            outBones[0] = wristPos;
+            outBones[1] = wristPos + palmDir * 0.015f;
+
+            // Thumb: 0 -> 2 -> 3 -> 4 -> 5 -> 19
+            Vector3 thBase = Vector3.Lerp(wristPos, palmPos, 0.44f) + thumbSide * 0.022f;
+            outBones[2] = thBase;
+            outBones[3] = Vector3.Lerp(thBase, tips[0], 0.34f) + up * 0.008f;
+            outBones[4] = Vector3.Lerp(thBase, tips[0], 0.68f) + up * 0.008f;
+            outBones[5] = Vector3.Lerp(thBase, tips[0], 0.88f) + up * 0.004f;
+            outBones[19] = tips[0];
+
+            // Index (6,7,8,20), Middle (9,10,11,21), Ring (12,13,14,22), Pinky (15,16,17,18,23)
+            float[] sideOffsets = { 0.023f, 0.005f, -0.013f, -0.029f };
+            int[] mcpIdx = { 6, 9, 12, 16 };
+            for (int f = 0; f < 4; f++)
+            {
+                Vector3 tip = tips[f + 1];
+                Vector3 mcp = palmPos + palmDir * 0.028f + thumbSide * sideOffsets[f] + up * 0.004f;
+                Vector3 pip = Vector3.Lerp(mcp, tip, 0.45f) + up * 0.014f;
+                Vector3 dip = Vector3.Lerp(mcp, tip, 0.76f) + up * 0.009f;
+                if (f < 3)
+                {
+                    int b = mcpIdx[f];
+                    outBones[b] = mcp;
+                    outBones[b + 1] = pip;
+                    outBones[b + 2] = dip;
+                    outBones[20 + f] = tip;
+                }
+                else
+                {
+                    outBones[15] = Vector3.Lerp(wristPos, mcp, 0.55f) - thumbSide * 0.010f;
+                    outBones[16] = mcp;
+                    outBones[17] = pip;
+                    outBones[18] = dip;
+                    outBones[23] = tip;
+                }
+            }
         }
 
         private static void SynthesizeFallbackTips(Vector3 palmPos, Quaternion rot, bool isLeft, Vector3[] tipsOut)
@@ -1980,10 +2172,64 @@ namespace VRRavanhatta
 
         private void UpdateVisualHandPositions(Vector3 leftPalm, Vector3 rightPalm, float pinchStrength)
         {
-            RightPalmWorldPos = rightPalm;
+            Vector3[] leftRenderBones = _worldLeftBones;
+            Vector3[] rightRenderBones = _worldRightBones;
+            Vector3 visLeftPalm = leftPalm;
+            Vector3 visRightPalm = rightPalm;
+
+            float solverDt = Application.isPlaying ? Mathf.Max(Time.deltaTime, 0.001f) : (1f / 24f);
+
+            if (_hasLeftBareSkeletonBones && _worldLeftBones != null)
+            {
+                if (instrument != null)
+                {
+                    RavanhattaPhysicsSolver.ResolveHandSkeletonAgainstInstrument(
+                        instrument, _worldLeftBones, _resolvedLeftBones,
+                        _offlineBareHandSim ? null : _smoothedLeftBones,
+                        ref _hasSmoothedLeftBones, true, solverDt);
+                    leftRenderBones = _resolvedLeftBones;
+                    visLeftPalm = (_resolvedLeftBones[0] + _resolvedLeftBones[9]) * 0.5f;
+                }
+            }
+            else
+            {
+                _hasSmoothedLeftBones = false;
+            }
+
+            if (_hasRightBareSkeletonBones && _worldRightBones != null)
+            {
+                if (instrument != null)
+                {
+                    RavanhattaPhysicsSolver.ResolveHandSkeletonAgainstInstrument(
+                        instrument, _worldRightBones, _resolvedRightBones,
+                        _offlineBareHandSim ? null : _smoothedRightBones,
+                        ref _hasSmoothedRightBones, false, solverDt);
+                    rightRenderBones = _resolvedRightBones;
+                    visRightPalm = (_resolvedRightBones[0] + _resolvedRightBones[9]) * 0.5f;
+                }
+            }
+            else
+            {
+                _hasSmoothedRightBones = false;
+            }
+
+            RightPalmWorldPos = visRightPalm;
+            LeftWristWorldPos = _hasLeftBareSkeletonBones && leftRenderBones != null
+                ? leftRenderBones[0]
+                : (visLeftPalm - (_latestLeftPalmRot * Vector3.forward) * 0.052f);
+            RightWristWorldPos = _hasRightBareSkeletonBones && rightRenderBones != null
+                ? rightRenderBones[0]
+                : (visRightPalm - (_latestRightPalmRot * Vector3.forward) * 0.052f);
+            LeftWristWorldRot = _latestLeftPalmRot;
+            RightWristWorldRot = _latestRightPalmRot;
+            bool leftActive = _leftPalmMarker != null && _leftPalmMarker.parent != null && _leftPalmMarker.parent.gameObject.activeSelf;
+            bool rightActive = _rightPalmMarker != null && _rightPalmMarker.parent != null && _rightPalmMarker.parent.gameObject.activeSelf;
+            HasTrackedLeftWrist = leftActive && (_hasLeftBareSkeletonBones || visLeftPalm.sqrMagnitude > 0.0001f);
+            HasTrackedRightWrist = rightActive && (_hasRightBareSkeletonBones || visRightPalm.sqrMagnitude > 0.0001f);
+            HasTrackedWrists = HasTrackedLeftWrist || HasTrackedRightWrist;
             if (_leftPalmMarker != null)
             {
-                _leftPalmMarker.position = leftPalm;
+                _leftPalmMarker.position = visLeftPalm;
                 _leftPalmMarker.localScale = Vector3.one * (IsBareHandsActive ? 0.0065f : 0.011f);
             }
             if (_leftFingerMarkers != null)
@@ -1994,7 +2240,9 @@ namespace VRRavanhatta
                 for (int i = 0; i < 5; i++)
                 {
                     if (_leftFingerMarkers[i] == null) continue;
-                    _leftFingerMarkers[i].position = _leftTips[i];
+                    _leftFingerMarkers[i].position = (_hasLeftBareSkeletonBones && leftRenderBones != null)
+                        ? leftRenderBones[19 + i]
+                        : _leftTips[i];
                     if (IsBareHandsActive)
                     {
                         float dotSize = (i == activeStopIdx) ? 0.0095f : (i == 0 ? 0.0060f : 0.0042f);
@@ -2003,27 +2251,30 @@ namespace VRRavanhatta
                 }
             }
 
-            if (_rightPalmMarker != null) _rightPalmMarker.position = rightPalm;
+            if (_rightPalmMarker != null) _rightPalmMarker.position = visRightPalm;
             if (_rightFingerMarkers != null)
             {
                 for (int i = 0; i < 5; i++)
                 {
-                    if (_rightFingerMarkers[i] != null) _rightFingerMarkers[i].position = _rightTips[i];
+                    if (_rightFingerMarkers[i] == null) continue;
+                    _rightFingerMarkers[i].position = (_hasRightBareSkeletonBones && rightRenderBones != null)
+                        ? rightRenderBones[19 + i]
+                        : _rightTips[i];
                 }
             }
 
             SetWristPodVisibility(!IsBareHandsActive);
             if (_leftWristGyroPod != null && !IsBareHandsActive)
             {
-                _leftWristGyroPod.position = leftPalm - (_latestLeftPalmRot * Vector3.forward) * 0.026f + (_latestLeftPalmRot * Vector3.up) * 0.012f;
+                _leftWristGyroPod.position = visLeftPalm - (_latestLeftPalmRot * Vector3.forward) * 0.026f + (_latestLeftPalmRot * Vector3.up) * 0.012f;
                 _leftWristGyroPod.rotation = _latestLeftPalmRot;
             }
             if (_rightWristGyroPod != null && !IsBareHandsActive)
             {
-                _rightWristGyroPod.position = rightPalm - (_latestRightPalmRot * Vector3.forward) * 0.024f + (_latestRightPalmRot * Vector3.up) * 0.012f;
+                _rightWristGyroPod.position = visRightPalm - (_latestRightPalmRot * Vector3.forward) * 0.024f + (_latestRightPalmRot * Vector3.up) * 0.012f;
                 _rightWristGyroPod.rotation = _latestRightPalmRot;
             }
-            UpdateAllFingerLines(leftPalm, rightPalm);
+            UpdateAllFingerLines(visLeftPalm, visRightPalm, leftRenderBones, rightRenderBones);
 
             if (_rightPinchBridge != null)
             {
@@ -2064,7 +2315,7 @@ namespace VRRavanhatta
             }
         }
 
-        private void UpdateAllFingerLines(Vector3 leftPalm, Vector3 rightPalm)
+        private void UpdateAllFingerLines(Vector3 leftPalm, Vector3 rightPalm, Vector3[] leftBones, Vector3[] rightBones)
         {
             bool leftVisible = _leftPalmMarker != null && _leftPalmMarker.parent != null && _leftPalmMarker.parent.gameObject.activeSelf;
             bool rightVisible = _rightPalmMarker != null && _rightPalmMarker.parent != null && _rightPalmMarker.parent.gameObject.activeSelf;
@@ -2072,12 +2323,13 @@ namespace VRRavanhatta
             bool showRight = IsBareHandsActive && rightVisible && (_hasRightBareSkeletonBones || rightPalm.sqrMagnitude > 0.0001f);
             bool drawLeftMesh = useRealisticHands && showLeft && _hasLeftBareSkeletonBones && _leftHandMesh != null;
             bool drawRightMesh = useRealisticHands && showRight && _hasRightBareSkeletonBones && _rightHandMesh != null;
-            if (_leftHandMesh != null) _leftHandMesh.UpdateMesh(_worldLeftBones, drawLeftMesh);
-            if (_rightHandMesh != null) _rightHandMesh.UpdateMesh(_worldRightBones, drawRightMesh);
+            IsHandMeshRendered = drawLeftMesh || drawRightMesh;
+            if (_leftHandMesh != null) _leftHandMesh.UpdateMesh(leftBones, drawLeftMesh, _leftElbowHintWorld, _leftWristSocketHintWorld);
+            if (_rightHandMesh != null) _rightHandMesh.UpdateMesh(rightBones, drawRightMesh, _rightElbowHintWorld, _rightWristSocketHintWorld);
             SetRenderersEnabled(_leftMarkerRenderers, !drawLeftMesh);
             SetRenderersEnabled(_rightMarkerRenderers, !drawRightMesh);
-            UpdateFingerLineGroup(_leftFingerLines, showLeft && !drawLeftMesh, _hasLeftBareSkeletonBones, _worldLeftBones, leftPalm, _leftTips, 0.0016f);
-            UpdateFingerLineGroup(_rightFingerLines, showRight && !drawRightMesh, _hasRightBareSkeletonBones, _worldRightBones, rightPalm, _rightTips, 0.0026f);
+            UpdateFingerLineGroup(_leftFingerLines, showLeft && !drawLeftMesh, _hasLeftBareSkeletonBones, leftBones, leftPalm, _leftTips, 0.0016f);
+            UpdateFingerLineGroup(_rightFingerLines, showRight && !drawRightMesh, _hasRightBareSkeletonBones, rightBones, rightPalm, _rightTips, 0.0026f);
         }
 
         private static void UpdateFingerLineGroup(

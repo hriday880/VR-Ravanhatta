@@ -49,7 +49,7 @@ namespace VRRavanhatta
         public int gyroUdpPort = 5005;
 
         private bool _hasSeatedAnchor;
-        private Vector3 _seatedAnchorEye = new Vector3(0f, 1.32f, 0f);
+        private Vector3 _seatedAnchorEye = new Vector3(0f, 1.32f, -0.02f);
         private Quaternion _seatedAnchorYaw = Quaternion.identity;
         private int _seatedAnchorWaitFrames;
 
@@ -121,6 +121,7 @@ namespace VRRavanhatta
         private AudioSource _droneSource;
         private AudioSource _tarabSource;
         private AudioSource _tapSource;
+        private AudioSource _rosinSource;
         private AudioClip _woodTapClip;
         private AudioClip _pluckNoteClip;
         private Quaternion _leftWristZeroInv = Quaternion.identity;
@@ -723,7 +724,8 @@ namespace VRRavanhatta
                 Vector3 desiredLook = (viewerYawRot * new Vector3(0.28f, 0.24f, -0.93f)).normalized;
                 Vector3 faceDir = Vector3.ProjectOnPlane(desiredLook, neckDir).normalized;
                 Quaternion baseHoldRot = Quaternion.LookRotation(faceDir, neckDir);
-                transform.position = shoulderAnchor;
+                RavanhattaPhysicsSolver.ResolveInstrumentPosition(shoulderAnchor, viewerEyePos, viewerYawRot, out Vector3 safeAnchor);
+                transform.position = safeAnchor;
                 transform.rotation = baseHoldRot * Quaternion.Euler(CustomRotationEulerOffset + GyroscopeEulerOffset + WristGyroEulerOffset);
             }
             else
@@ -1283,10 +1285,37 @@ namespace VRRavanhatta
             _droneSource = CreateChildAudioSource("Joda_DroneAudio", true, 0.4f);
             _tarabSource = CreateChildAudioSource("Tarab_SympatheticAudio", true, 0.35f);
             _tapSource = CreateChildAudioSource("FingerTapAudio", false, 0.75f);
+            _rosinSource = CreateChildAudioSource("Rosin_FrictionAudio", true, 0f);
+            _rosinSource.clip = BuildRosinFrictionClip();
+            _rosinSource.Play();
             _woodTapClip = BuildWoodTapClip();
             _pluckNoteClip = BuildPluckNoteClip();
 
             LoadActiveSoundBank();
+        }
+
+        private static AudioClip BuildRosinFrictionClip()
+        {
+            const int sampleRate = 22050;
+            int samples = sampleRate * 2;
+            float[] data = new float[samples];
+            var rng = new System.Random(1337);
+            float lp = 0f;
+            float prev = 0f;
+            for (int i = 0; i < samples; i++)
+            {
+                float white = (float)(rng.NextDouble() * 2.0 - 1.0);
+                // Band-shaped rosined horsehair micro-grain (~1.4-2.8 kHz stick-slip breath)
+                lp = Mathf.Lerp(lp, white, 0.24f);
+                float bp = lp - prev * 0.78f;
+                prev = lp;
+                float t = (float)i / samples;
+                float fade = Mathf.Min(1f, t * 25f) * Mathf.Min(1f, (1f - t) * 25f);
+                data[i] = bp * fade * 0.28f;
+            }
+            var clip = AudioClip.Create("RosinBowFriction", samples, 1, sampleRate, false);
+            clip.SetData(data, 0);
+            return clip;
         }
 
         private static AudioClip BuildWoodTapClip()
@@ -1773,9 +1802,10 @@ namespace VRRavanhatta
                     }
                     else
                     {
+                        _seatedAnchorEye.y = Mathf.Lerp(_seatedAnchorEye.y, cam.transform.position.y, Mathf.Clamp01(Time.deltaTime * 8f));
                         Vector3 horizDelta = cam.transform.position - _seatedAnchorEye;
                         horizDelta.y = 0f;
-                        if (horizDelta.magnitude > 0.75f)
+                        if (horizDelta.magnitude > 0.85f)
                         {
                             RecenterSeatedAnchor(cam.transform.position, Quaternion.Euler(0f, cam.transform.eulerAngles.y, 0f));
                         }
@@ -1846,6 +1876,13 @@ namespace VRRavanhatta
             {
                 _tarabSource.pitch = Mathf.Clamp(CurrentFrequencyHz / madhyaSaHz, 0.5f, 2.0f);
                 _tarabSource.volume = SympatheticResonance * tarabLevel * masterVolume;
+            }
+
+            if (_rosinSource != null)
+            {
+                float speedNorm = Mathf.Clamp01(CurrentBowSpeed * 1.15f);
+                _rosinSource.pitch = Mathf.Lerp(0.84f, 1.24f, speedNorm);
+                _rosinSource.volume = _bowEnvelope * speedNorm * Mathf.Lerp(0.35f, 1.0f, CurrentBowPressure) * 0.11f * masterVolume;
             }
         }
 

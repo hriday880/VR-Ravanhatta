@@ -92,16 +92,25 @@ namespace VRRavanhatta
 
         private enum PadAction
         {
-            CycleStage = 0,
-            PrevSong = 1,
-            NextSong = 2,
-            CyclePhase = 3,
-            CycleSpeed = 4,
-            ToggleHold = 5,
-            CalibrateWrist = 6,
+            ToggleLearnMode = 0,
+            CycleStage = 1,
+            PrevSong = 2,
+            NextSong = 3,
+            CyclePhase = 4,
+            CycleSpeed = 5,
+            ToggleHold = 6,
             CycleInputMode = 7,
             ToggleMoveMode = 8,
-            ResetPosition = 9
+            ResetPosition = 9,
+            CalibrateWrist = 10,
+            CycleCameraMode = 11,
+            ToggleRecordAvatar = 12,
+            ToggleKeyLight = 13,
+            ToggleSpotlight = 14,
+            ToggleWarmRim = 15,
+            ToggleDiyaGlow = 16,
+            ToggleCoolFill = 17,
+            ToggleRecordOverlays = 18
         }
 
         private class HolographicPad
@@ -115,6 +124,8 @@ namespace VRRavanhatta
             public string baseText;
             public float dwellSec;
             public float cooldownUntil;
+            public Color customIdleColor;
+            public bool hasCustomIdleColor;
         }
 
         private class AxisJoystick3D
@@ -164,6 +175,12 @@ namespace VRRavanhatta
         private Shader _cachedLitShader;
         private float _stage3GhungrooLatchUntil;
         private string _customTargetTagOverride;
+        private RavanhattaVRSceneBuilder _sceneBuilder;
+        private RavanhattaRhythmHighway _rhythmHighway;
+        private GajBowController.SongNote[] _stage2NotesCache;
+        private GameObject _learnCoachPanelGo;
+        private int _lastMetronomeBeatIndex = int.MinValue;
+        private float _waitVisualCursor;
 
         private void Awake()
         {
@@ -176,8 +193,12 @@ namespace VRRavanhatta
         {
             if (Application.platform == RuntimePlatform.Android && CurrentStage == LearnStage.Stage1_PostureAndBow)
             {
-                SetStage(LearnStage.Stage2_SwaraStopping);
-                CoachFeedbackLabel = "Push Blue Circle w/ Left Finger + Draw Gaj Bow!";
+                if (bowController != null) bowController.SelectMelody(0);
+                PracticePhase = SongPracticePhase.TempoFlow;
+                SpeedMultiplier = 0.75f;
+                if (bowController != null) bowController.SongPlaybackRate = SpeedMultiplier;
+                SetStage(LearnStage.Stage4_SongMastery);
+                CoachFeedbackLabel = "Match your Finger Cursor to the Incoming Tabs + Bow!";
             }
         }
 
@@ -191,6 +212,7 @@ namespace VRRavanhatta
         {
             if (instrument == null) instrument = FindAnyObjectByType<RavanhattaInstrument>();
             if (bowController == null) bowController = FindAnyObjectByType<GajBowController>();
+            if (_sceneBuilder == null) _sceneBuilder = FindAnyObjectByType<RavanhattaVRSceneBuilder>();
         }
 
         private static void SafeDestroy(UnityEngine.Object obj)
@@ -204,7 +226,9 @@ namespace VRRavanhatta
         {
             LearnModeEnabled = enabled;
             if (_guidesRoot != null) _guidesRoot.gameObject.SetActive(LearnModeEnabled);
-            if (_padsRoot != null) _padsRoot.gameObject.SetActive(LearnModeEnabled);
+            if (_rhythmHighway != null && !LearnModeEnabled) _rhythmHighway.SetVisible(false);
+            if (_learnCoachPanelGo == null) _learnCoachPanelGo = GameObject.Find("LearnCoachPanel");
+            if (_learnCoachPanelGo != null) _learnCoachPanelGo.SetActive(LearnModeEnabled);
             CoachFeedbackLabel = LearnModeEnabled ? "Learn Guides Active" : "Free Play (Guides Hidden)";
         }
 
@@ -217,6 +241,8 @@ namespace VRRavanhatta
             CurrentStepHold01 = 0f;
             _meendStartCaptured = false;
             _tempoSongTimeSec = 0f;
+            _lastMetronomeBeatIndex = int.MinValue;
+            _waitVisualCursor = 0f;
             if (bowController != null && bowController.IsPlayingSong)
             {
                 bowController.StopSong();
@@ -228,6 +254,8 @@ namespace VRRavanhatta
         {
             PracticePhase = phase;
             _tempoSongTimeSec = 0f;
+            _lastMetronomeBeatIndex = int.MinValue;
+            _waitVisualCursor = 0f;
             _stepHoldSec = 0f;
             CurrentStepHold01 = 0f;
             if (bowController != null)
@@ -261,6 +289,8 @@ namespace VRRavanhatta
             CurrentStage = LearnStage.Stage4_SongMastery;
             CurrentStepIndex = 0;
             _tempoSongTimeSec = 0f;
+            _lastMetronomeBeatIndex = int.MinValue;
+            _waitVisualCursor = 0f;
             _stepHoldSec = 0f;
             _stepGraceUntil = Time.time + 0.45f;
             CurrentStepHold01 = 0f;
@@ -282,10 +312,11 @@ namespace VRRavanhatta
 
             HandleKeyboardHotkeys();
 
-            if (!LearnModeEnabled) return;
-
+            // Always keep VR console touch pads (Quit/Resume Learn, Lights, Camera, Joysticks) active
             UpdateThreeAxisJoysticks();
             UpdateBowTipTouchPads();
+
+            if (!LearnModeEnabled) return;
 
             switch (CurrentStage)
             {
@@ -327,17 +358,26 @@ namespace VRRavanhatta
                 SetPracticePhase(nextPhase);
             }
             if (kb.sKey.wasPressedThisFrame) CycleSpeed();
-            if (kb.cKey.wasPressedThisFrame && bowController != null)
+            if (kb.cKey.wasPressedThisFrame)
             {
-                bowController.CalibrateTapedWristZero();
-                CoachFeedbackLabel = bowController.IsBareHandsActive
-                    ? "Bare Hands Zero Calibrated!"
-                    : "Taped Wrist Zero Calibrated!";
+                QuestXRHeadSync.RecenterActivePlayerToStage();
+                if (bowController != null)
+                {
+                    bowController.CalibrateTapedWristZero();
+                    CoachFeedbackLabel = bowController.IsBareHandsActive
+                        ? "Centered on Stage & Calibrated!"
+                        : "Centered on Stage & Wrist Zero Calibrated!";
+                }
             }
             if (kb.gKey.wasPressedThisFrame && bowController != null)
             {
                 bowController.CycleVRInputMode();
                 CoachFeedbackLabel = $"Input -> {bowController.InputModeShortLabel}";
+            }
+            if (kb.lKey.wasPressedThisFrame && _sceneBuilder != null)
+            {
+                _sceneBuilder.ToggleStageSpotlight();
+                CoachFeedbackLabel = _sceneBuilder.IsSpotlightOn ? "Stage Spotlight ON" : "Stage Spotlight OFF";
             }
         }
 
@@ -382,7 +422,10 @@ namespace VRRavanhatta
                     int len = mel != null && mel.notes != null ? mel.notes.Length : 1;
                     TotalStepsInStage = len;
                     CurrentStepIndex = Mathf.Clamp(CurrentStepIndex, 0, Mathf.Max(0, len - 1));
-                    StageTitleLabel = $"Stage 4/4: Song [{songNum}/{RavanhattaSongLibrary.Count}] ({PracticePhase}, {SpeedMultiplier:0.00}x)";
+                    string phaseShort = PracticePhase == SongPracticePhase.WaitForMe
+                        ? "WAIT"
+                        : (PracticePhase == SongPracticePhase.TempoFlow ? "FLOW" : "DEMO");
+                    StageTitleLabel = $"Stage 4/4: [{songNum}/{RavanhattaSongLibrary.Count}] {phaseShort} ({SpeedMultiplier:0.00}x)";
                     if (mel != null && mel.notes != null && mel.notes.Length > 0)
                     {
                         GajBowController.SongNote n = mel.notes[CurrentStepIndex];
@@ -390,8 +433,9 @@ namespace VRRavanhatta
                         RequiredFingerLabel = n.finger;
                         RequiredNoteLabel = n.lyric;
                         RequiredBowDir = n.bowDir;
-                        string strokeText = n.bowDir >= 0 ? "Out-Bow (<--)" : "In-Bow (-->)";
-                        PromptHeadline = $"{mel.title}: \"{n.lyric}\" ({n.hz:F0} Hz, {n.finger}, {strokeText})";
+                        string strokeText = n.bowDir >= 0 ? "-->" : "<--";
+                        string linePart = !string.IsNullOrEmpty(n.verseLine) ? n.verseLine : mel.title;
+                        PromptHeadline = $"{linePart}\nNow: \"{n.lyric}\" — {SwaraNameFromHz(n.hz)} ({n.finger}, {strokeText})";
                     }
                     break;
             }
@@ -437,7 +481,27 @@ namespace VRRavanhatta
             }
 
             _customTargetTagOverride = pass ? "GREAT BOW CONTROL!\nHold Steady..." : "OPEN STRING WARMUP\nFollow Bow Direction Below";
+            if (_rhythmHighway != null) _rhythmHighway.SetVisible(false);
             Update3DGuidesOnNeck(openF01, openF01, false, "Index", RequiredBowDir, pass, speed);
+        }
+
+        private GajBowController.SongNote[] GetStage2Notes()
+        {
+            if (_stage2NotesCache != null && _stage2NotesCache.Length == Stage2Swaras.Length) return _stage2NotesCache;
+            _stage2NotesCache = new GajBowController.SongNote[Stage2Swaras.Length];
+            for (int i = 0; i < Stage2Swaras.Length; i++)
+            {
+                _stage2NotesCache[i] = new GajBowController.SongNote
+                {
+                    duration = 1.15f,
+                    hz = Stage2Swaras[i].hz,
+                    lyric = Stage2Swaras[i].label.Split(' ')[0],
+                    bowDir = Stage2Swaras[i].bowDir,
+                    finger = Stage2Swaras[i].finger,
+                    phraseEndGhungroo = (i == Stage2Swaras.Length - 1)
+                };
+            }
+            return _stage2NotesCache;
         }
 
         private void UpdateStage2SwaraStopping()
@@ -463,7 +527,13 @@ namespace VRRavanhatta
                 CoachFeedbackLabel = "Stage 2 Complete -> Unlocking Stage 3 Techniques!";
             }
 
-            Update3DGuidesOnNeck(targetF01, nextF01, CurrentStepIndex + 1 < Stage2Swaras.Length, sd.finger, sd.bowDir, pitchOk, instrument.CurrentBowSpeed);
+            if (_rhythmHighway != null)
+            {
+                float targetWaitCursor = CurrentStepIndex * 1.15f + _stepHoldSec;
+                _waitVisualCursor = Mathf.Lerp(_waitVisualCursor, targetWaitCursor, Time.deltaTime * 10f);
+                _rhythmHighway.UpdateHighway(_guidesRoot, instrument, GetStage2Notes(), _waitVisualCursor, CurrentStepIndex, 76f, 1.0f, pass, true, "SWARA DRILL  <--  TABS");
+            }
+            Update3DGuidesOnNeck(targetF01, nextF01, CurrentStepIndex + 1 < Stage2Swaras.Length, sd.finger, sd.bowDir, pitchOk, instrument.CurrentBowSpeed, _rhythmHighway != null);
         }
 
         private void UpdateStage3Techniques()
@@ -533,7 +603,33 @@ namespace VRRavanhatta
                 CoachFeedbackLabel = "Stage 3 Complete -> Entering Full Song Repertoire!";
             }
 
+            if (_rhythmHighway != null) _rhythmHighway.SetVisible(false);
             Update3DGuidesOnNeck(targetF, previewF, showNext, RequiredFingerLabel, RequiredBowDir, ringMatched, instrument.CurrentBowSpeed);
+        }
+
+        private static float GetSongLeadInSec(RavanhattaSongLibrary.MelodyDefinition mel)
+        {
+            float bpm = mel != null ? Mathf.Clamp(mel.defaultBpm, 40f, 220f) : 96f;
+            int bpb = mel != null ? Mathf.Clamp(mel.beatsPerBar, 2, 6) : 4;
+            float pickup = mel != null ? Mathf.Max(0f, mel.pickupBeats) : 0f;
+            float offsetBeats = ((bpb - pickup) % bpb + bpb) % bpb;
+            float leadBeats = offsetBeats > 0.01f ? (bpb + offsetBeats) : bpb;
+            return leadBeats * (60f / bpm);
+        }
+
+        private void UpdatePhaseLockedMetronome(float cursorSec, float bpm, int beatsPerBar, float pickupBeats)
+        {
+            if (instrument == null) return;
+            float beatSec = 60f / Mathf.Clamp(bpm, 40f, 220f);
+            int safeBpb = Mathf.Clamp(beatsPerBar, 2, 6);
+            float offsetBeats = ((safeBpb - pickupBeats) % safeBpb + safeBpb) % safeBpb;
+            int curBeat = Mathf.FloorToInt(cursorSec / beatSec + offsetBeats + 0.001f);
+            if (curBeat != _lastMetronomeBeatIndex)
+            {
+                _lastMetronomeBeatIndex = curBeat;
+                bool downbeat = ((curBeat % safeBpb) + safeBpb) % safeBpb == 0;
+                instrument.TriggerFingerTapTick(downbeat ? 0.16f : 0.08f);
+            }
         }
 
         private void UpdateStage4SongMastery()
@@ -546,50 +642,86 @@ namespace VRRavanhatta
 
             float baseSa = Mathf.Max(40f, instrument.mandraSaHz);
             int len = mel.notes.Length;
+            float songBpm = Mathf.Clamp(mel.defaultBpm, 40f, 220f);
+            int bpb = Mathf.Clamp(mel.beatsPerBar, 2, 4);
+            float pickup = Mathf.Max(0f, mel.pickupBeats);
+            float beatSec = 60f / songBpm;
+            float offsetBeats = ((bpb - pickup) % bpb + bpb) % bpb;
+            float leadInSec = GetSongLeadInSec(mel);
 
             if (PracticePhase == SongPracticePhase.InstructorDemo)
             {
+                _tempoSongTimeSec += Time.deltaTime * SpeedMultiplier;
+                float cursor = _tempoSongTimeSec - leadInSec;
+                UpdatePhaseLockedMetronome(cursor, songBpm, bpb, pickup);
+
                 if (bowController != null)
                 {
                     bowController.SetTrackingModeLabel($"Learn Demo ({mel.title})");
-                    _tempoSongTimeSec += Time.deltaTime * SpeedMultiplier;
-                    if (!bowController.EvaluateSongAtTime(_tempoSongTimeSec, out float totalDur) || _tempoSongTimeSec >= totalDur)
+                    float evalTime = cursor + GajBowController.SongIntroSec;
+                    if (evalTime < 0f)
+                    {
+                        bowController.EvaluateSongAtTime(0f, out _);
+                        CurrentStepIndex = 0;
+                    }
+                    else if (!bowController.EvaluateSongAtTime(evalTime, out float totalDur) || evalTime >= totalDur)
                     {
                         _tempoSongTimeSec = 0f;
+                        _lastMetronomeBeatIndex = int.MinValue;
+                        CurrentStepIndex = 0;
                     }
-                    CurrentStepIndex = Mathf.Clamp(bowController.CurrentSongNoteIndex, 0, len - 1);
+                    else
+                    {
+                        CurrentStepIndex = Mathf.Clamp(bowController.CurrentSongNoteIndex, 0, len - 1);
+                    }
                 }
                 ApplyStageMetadata();
                 GajBowController.SongNote demoNote = mel.notes[CurrentStepIndex];
                 float targetF = Mathf.Log(demoNote.hz / baseSa, 2f);
                 int nextIdx = Mathf.Min(len - 1, CurrentStepIndex + 1);
                 float nextF = Mathf.Log(mel.notes[nextIdx].hz / baseSa, 2f);
-                CurrentStepHold01 = (float)(CurrentStepIndex + 1) / len;
-                CoachFeedbackLabel = $"Watch & Mirror: {mel.composerOrOrigin}";
-                Update3DGuidesOnNeck(targetF, nextF, nextIdx != CurrentStepIndex, demoNote.finger, demoNote.bowDir, true, instrument.CurrentBowSpeed);
+                CurrentStepHold01 = cursor < 0f
+                    ? Mathf.Clamp01(_tempoSongTimeSec / Mathf.Max(0.1f, leadInSec))
+                    : (float)(CurrentStepIndex + 1) / len;
+                CoachFeedbackLabel = cursor < 0f
+                    ? $"Count-In: Beat {((Mathf.FloorToInt(cursor / beatSec + offsetBeats + 0.001f) % bpb) + bpb) % bpb + 1}/{bpb} — Watch!"
+                    : $"Watch Rhythm Tabs & Mirror: {mel.composerOrOrigin}";
+                if (_rhythmHighway != null)
+                {
+                    _rhythmHighway.UpdateHighway(_guidesRoot, instrument, mel.notes, cursor, CurrentStepIndex, songBpm, SpeedMultiplier, cursor >= 0f, true, $"DEMO: {mel.title}", bpb, pickup, demoNote.verseLine);
+                }
+                Update3DGuidesOnNeck(targetF, nextF, nextIdx != CurrentStepIndex, demoNote.finger, demoNote.bowDir, true, instrument.CurrentBowSpeed, _rhythmHighway != null);
                 return;
             }
 
             if (PracticePhase == SongPracticePhase.TempoFlow)
             {
                 _tempoSongTimeSec += Time.deltaTime * SpeedMultiplier;
-                float cursor = Mathf.Max(0f, _tempoSongTimeSec - GajBowController.SongIntroSec);
-                float acc = 0f;
+                float cursor = _tempoSongTimeSec - leadInSec;
                 int activeIdx = 0;
-                for (int i = 0; i < len; i++)
+                float acc = 0f;
+                if (cursor >= 0f)
                 {
-                    acc += mel.notes[i].duration;
-                    if (cursor < acc || i == len - 1)
+                    for (int i = 0; i < len; i++)
                     {
-                        activeIdx = i;
-                        break;
+                        acc += mel.notes[i].duration;
+                        if (cursor < acc || i == len - 1)
+                        {
+                            activeIdx = i;
+                            break;
+                        }
+                    }
+                    if (cursor >= acc + 0.55f)
+                    {
+                        _tempoSongTimeSec = 0f;
+                        _lastMetronomeBeatIndex = int.MinValue;
+                        activeIdx = 0;
+                        cursor = -leadInSec;
                     }
                 }
-                if (cursor >= acc + 0.35f)
-                {
-                    _tempoSongTimeSec = 0f;
-                    activeIdx = 0;
-                }
+
+                UpdatePhaseLockedMetronome(cursor, songBpm, bpb, pickup);
+
                 CurrentStepIndex = activeIdx;
                 ApplyStageMetadata();
                 GajBowController.SongNote flowNote = mel.notes[activeIdx];
@@ -598,14 +730,27 @@ namespace VRRavanhatta
                 float nextF = Mathf.Log(mel.notes[nextIdx].hz / baseSa, 2f);
                 bool bowing = instrument.CurrentBowSpeed >= 0.04f;
                 bool pitchOk = IsPitchWithinTolerance(flowNote.hz, targetF, pitchToleranceCents + 10f);
-                RecordScoreSample(bowing, pitchOk);
-                CurrentStepHold01 = (float)(activeIdx + 1) / len;
-                CoachFeedbackLabel = BuildPitchFeedback(flowNote.hz, bowing, bowController != null && bowController.CurrentBowDirectionSign == flowNote.bowDir);
-                Update3DGuidesOnNeck(targetF, nextF, nextIdx != activeIdx, flowNote.finger, flowNote.bowDir, pitchOk, instrument.CurrentBowSpeed);
+                if (cursor >= 0f)
+                {
+                    RecordScoreSample(bowing, pitchOk);
+                }
+                CurrentStepHold01 = cursor < 0f
+                    ? Mathf.Clamp01(_tempoSongTimeSec / Mathf.Max(0.1f, leadInSec))
+                    : (float)(activeIdx + 1) / len;
+
+                int countInBeat = ((Mathf.FloorToInt(cursor / beatSec + offsetBeats + 0.001f) % bpb) + bpb) % bpb + 1;
+                CoachFeedbackLabel = cursor < 0f
+                    ? $"Count-In: Beat {countInBeat}/{bpb} — Get Ready!"
+                    : BuildPitchFeedback(flowNote.hz, bowing, bowController != null && bowController.CurrentBowDirectionSign == flowNote.bowDir);
+                if (_rhythmHighway != null)
+                {
+                    _rhythmHighway.UpdateHighway(_guidesRoot, instrument, mel.notes, cursor, activeIdx, songBpm, SpeedMultiplier, cursor >= 0f && bowing && pitchOk, true, $"FLOW: {mel.title}", bpb, pickup, flowNote.verseLine);
+                }
+                Update3DGuidesOnNeck(targetF, nextF, nextIdx != activeIdx, flowNote.finger, flowNote.bowDir, pitchOk, instrument.CurrentBowSpeed, _rhythmHighway != null);
                 return;
             }
 
-            // Phase A: Wait-for-Me interactive step progression
+            // Phase A: Wait-for-Me interactive step progression + aligned incoming rhythm highway
             CurrentStepIndex = Mathf.Clamp(CurrentStepIndex, 0, len - 1);
             ApplyStageMetadata();
             GajBowController.SongNote note = mel.notes[CurrentStepIndex];
@@ -621,18 +766,30 @@ namespace VRRavanhatta
             RecordScoreSample(isBowing, isOnPitch);
             CoachFeedbackLabel = BuildPitchFeedback(note.hz, isBowing, dirOk);
 
-            float reqHold = Mathf.Clamp(note.duration * 0.45f, 0.18f, 0.42f);
+            float reqHold = Mathf.Clamp(note.duration * 0.45f, 0.16f, 0.38f);
             if (AdvanceHoldTimer(passNote, reqHold, len, () =>
             {
                 PracticePhase = SongPracticePhase.TempoFlow;
                 _tempoSongTimeSec = 0f;
+                _lastMetronomeBeatIndex = int.MinValue;
                 CoachFeedbackLabel = $"Finished Wait-for-Me! Flowing @ {SpeedMultiplier:0.00}x";
             }))
             {
                 ApplyStageMetadata();
             }
 
-            Update3DGuidesOnNeck(targetF01, nextF01, nextNoteIdx != CurrentStepIndex, note.finger, note.bowDir, isOnPitch, instrument.CurrentBowSpeed);
+            if (_rhythmHighway != null)
+            {
+                float waitCursor = 0f;
+                for (int i = 0; i < CurrentStepIndex && i < len; i++)
+                {
+                    waitCursor += Mathf.Max(0.05f, mel.notes[i].duration);
+                }
+                waitCursor += Mathf.Clamp01(_stepHoldSec / Mathf.Max(0.05f, reqHold)) * Mathf.Max(0.05f, note.duration) * 0.65f;
+                _waitVisualCursor = Mathf.Lerp(_waitVisualCursor, waitCursor, Time.deltaTime * 10f);
+                _rhythmHighway.UpdateHighway(_guidesRoot, instrument, mel.notes, _waitVisualCursor, CurrentStepIndex, songBpm, SpeedMultiplier, passNote, true, $"WAIT: {mel.title}", bpb, pickup, note.verseLine);
+            }
+            Update3DGuidesOnNeck(targetF01, nextF01, nextNoteIdx != CurrentStepIndex, note.finger, note.bowDir, isOnPitch, instrument.CurrentBowSpeed, _rhythmHighway != null);
         }
 
         private bool IsPitchWithinTolerance(float targetHz, float targetF01, float tolCents)
@@ -775,7 +932,7 @@ namespace VRRavanhatta
                 }
 
                 float fill01 = Mathf.Clamp01(pad.dwellSec / Mathf.Max(0.05f, dwellTarget));
-                Color idleCol = new Color(0.06f, 0.12f, 0.20f, 0.94f);
+                Color idleCol = pad.hasCustomIdleColor ? pad.customIdleColor : new Color(0.06f, 0.12f, 0.20f, 0.94f);
                 Color activeCol = new Color(0.14f, 0.56f, 0.44f, 0.98f);
                 Color coolCol = new Color(0.45f, 0.32f, 0.08f, 0.95f);
                 Color cardCol = inCooldown ? coolCol : Color.Lerp(idleCol, activeCol, fill01);
@@ -792,8 +949,16 @@ namespace VRRavanhatta
         private void UpdatePadDynamicLabel(HolographicPad pad)
         {
             if (pad == null || pad.labelText == null) return;
+            pad.hasCustomIdleColor = false;
             switch (pad.action)
             {
+                case PadAction.ToggleLearnMode:
+                    pad.labelText.text = LearnModeEnabled ? "QUIT LEARN" : "ENTER LEARN";
+                    pad.hasCustomIdleColor = true;
+                    pad.customIdleColor = LearnModeEnabled
+                        ? new Color(0.38f, 0.09f, 0.09f, 0.95f)
+                        : new Color(0.08f, 0.34f, 0.18f, 0.95f);
+                    break;
                 case PadAction.CycleStage:
                     pad.labelText.text = $"STAGE {(int)CurrentStage}/4";
                     break;
@@ -818,10 +983,71 @@ namespace VRRavanhatta
                     bool rotMode = instrument != null && instrument.JoystickControlsRotation;
                     pad.labelText.text = rotMode ? "JOY: TILT 3D" : "JOY: MOVE 3D";
                     break;
+                case PadAction.CycleCameraMode:
+                    AvatarCameraRecorder camRec = _sceneBuilder != null ? _sceneBuilder.cameraRecorder : null;
+                    string angStr = camRec != null ? camRec.AngleShortLabel : "OFF";
+                    pad.labelText.text = $"CAM: {angStr}";
+                    if (camRec != null && camRec.CurrentAngle != AvatarCamAngle.Off)
+                    {
+                        pad.hasCustomIdleColor = true;
+                        pad.customIdleColor = new Color(0.08f, 0.24f, 0.36f, 0.95f);
+                    }
+                    break;
+                case PadAction.ToggleRecordAvatar:
+                    AvatarCameraRecorder rec = _sceneBuilder != null ? _sceneBuilder.cameraRecorder : null;
+                    bool isRec = rec != null && rec.IsRecording;
+                    if (isRec)
+                    {
+                        int mins = Mathf.FloorToInt(rec.RecordedSeconds / 60f);
+                        int secs = Mathf.FloorToInt(rec.RecordedSeconds % 60f);
+                        pad.labelText.text = $"STOP {mins:00}:{secs:00}";
+                        pad.hasCustomIdleColor = true;
+                        pad.customIdleColor = new Color(0.55f, 0.08f, 0.08f, 0.96f);
+                    }
+                    else
+                    {
+                        pad.labelText.text = "REC VIDEO";
+                        pad.hasCustomIdleColor = true;
+                        pad.customIdleColor = new Color(0.18f, 0.12f, 0.26f, 0.95f);
+                    }
+                    break;
+                case PadAction.ToggleRecordOverlays:
+                    AvatarCameraRecorder recUi = _sceneBuilder != null ? _sceneBuilder.cameraRecorder : null;
+                    bool uiOn = recUi != null && recUi.IncludeOverlaysInRecording;
+                    pad.labelText.text = uiOn ? "REC UI: ON" : "REC UI: OFF";
+                    pad.hasCustomIdleColor = true;
+                    pad.customIdleColor = uiOn
+                        ? new Color(0.10f, 0.34f, 0.42f, 0.95f)
+                        : new Color(0.10f, 0.12f, 0.17f, 0.95f);
+                    break;
+                case PadAction.ToggleKeyLight:
+                    SetLightSwitchVisual(pad, "KEY", _sceneBuilder == null || _sceneBuilder.IsKeyLightOn);
+                    break;
+                case PadAction.ToggleSpotlight:
+                    SetLightSwitchVisual(pad, "SPOT", _sceneBuilder == null || _sceneBuilder.IsSpotlightOn);
+                    break;
+                case PadAction.ToggleWarmRim:
+                    SetLightSwitchVisual(pad, "RIM", _sceneBuilder == null || _sceneBuilder.IsWarmRimOn);
+                    break;
+                case PadAction.ToggleDiyaGlow:
+                    SetLightSwitchVisual(pad, "DIYA", _sceneBuilder == null || _sceneBuilder.IsDiyaGlowOn);
+                    break;
+                case PadAction.ToggleCoolFill:
+                    SetLightSwitchVisual(pad, "FILL", _sceneBuilder == null || _sceneBuilder.IsCoolFillOn);
+                    break;
                 default:
                     pad.labelText.text = pad.baseText;
                     break;
             }
+        }
+
+        private static void SetLightSwitchVisual(HolographicPad pad, string shortName, bool isOn)
+        {
+            pad.labelText.text = $"{shortName}\n{(isOn ? "ON" : "OFF")}";
+            pad.hasCustomIdleColor = true;
+            pad.customIdleColor = isOn
+                ? new Color(0.32f, 0.22f, 0.05f, 0.95f)
+                : new Color(0.08f, 0.09f, 0.12f, 0.94f);
         }
 
         private void UpdateConsolePose()
@@ -847,7 +1073,11 @@ namespace VRRavanhatta
             instrument.TriggerFingerTapTick(0.35f);
             switch (action)
             {
+                case PadAction.ToggleLearnMode:
+                    SetLearnModeEnabled(!LearnModeEnabled);
+                    break;
                 case PadAction.CycleStage:
+                    SetLearnModeEnabled(true);
                     SetStage((LearnStage)(((int)CurrentStage % 4) + 1));
                     break;
                 case PadAction.PrevSong:
@@ -868,16 +1098,13 @@ namespace VRRavanhatta
                     CoachFeedbackLabel = $"Hold -> {instrument.HoldModeLabel}";
                     break;
                 case PadAction.CalibrateWrist:
-                    if (Camera.main != null && instrument != null)
-                    {
-                        instrument.RecenterSeatedAnchor(Camera.main.transform.position, Quaternion.Euler(0f, Camera.main.transform.eulerAngles.y, 0f));
-                    }
+                    QuestXRHeadSync.RecenterActivePlayerToStage();
                     if (bowController != null)
                     {
                         bowController.CalibrateTapedWristZero();
                         bowController.SyncBowBaseToInstrument();
                     }
-                    CoachFeedbackLabel = "Recentered & Calibrated!";
+                    CoachFeedbackLabel = "Centered on Stage & Calibrated!";
                     break;
                 case PadAction.CycleInputMode:
                     if (bowController != null)
@@ -898,16 +1125,69 @@ namespace VRRavanhatta
                     }
                     break;
                 case PadAction.ResetPosition:
+                    QuestXRHeadSync.RecenterActivePlayerToStage();
                     if (instrument != null)
                     {
-                        if (Camera.main != null)
-                        {
-                            instrument.RecenterSeatedAnchor(Camera.main.transform.position, Quaternion.Euler(0f, Camera.main.transform.eulerAngles.y, 0f));
-                        }
                         instrument.ResetDefaultChestOffset();
                     }
                     if (bowController != null) bowController.SyncBowBaseToInstrument();
-                    CoachFeedbackLabel = "Ravanhatta Position Reset!";
+                    CoachFeedbackLabel = "Centered on Stage & Pose Reset!";
+                    break;
+                case PadAction.CycleCameraMode:
+                    if (_sceneBuilder != null && _sceneBuilder.cameraRecorder != null)
+                    {
+                        _sceneBuilder.cameraRecorder.CycleCameraMode();
+                        CoachFeedbackLabel = $"Avatar Cam -> {_sceneBuilder.cameraRecorder.AngleShortLabel}";
+                    }
+                    break;
+                case PadAction.ToggleRecordAvatar:
+                    if (_sceneBuilder != null && _sceneBuilder.cameraRecorder != null)
+                    {
+                        _sceneBuilder.cameraRecorder.ToggleRecording();
+                        CoachFeedbackLabel = _sceneBuilder.cameraRecorder.StatusMessage;
+                    }
+                    break;
+                case PadAction.ToggleRecordOverlays:
+                    if (_sceneBuilder != null && _sceneBuilder.cameraRecorder != null)
+                    {
+                        _sceneBuilder.cameraRecorder.ToggleIncludeOverlaysInRecording();
+                        CoachFeedbackLabel = _sceneBuilder.cameraRecorder.StatusMessage;
+                    }
+                    break;
+                case PadAction.ToggleKeyLight:
+                    if (_sceneBuilder != null)
+                    {
+                        _sceneBuilder.ToggleKeyLight();
+                        CoachFeedbackLabel = _sceneBuilder.IsKeyLightOn ? "Key Light ON" : "Key Light OFF";
+                    }
+                    break;
+                case PadAction.ToggleSpotlight:
+                    if (_sceneBuilder != null)
+                    {
+                        _sceneBuilder.ToggleStageSpotlight();
+                        CoachFeedbackLabel = _sceneBuilder.IsSpotlightOn ? "Stage Spotlight ON" : "Stage Spotlight OFF";
+                    }
+                    break;
+                case PadAction.ToggleWarmRim:
+                    if (_sceneBuilder != null)
+                    {
+                        _sceneBuilder.ToggleWarmRimLight();
+                        CoachFeedbackLabel = _sceneBuilder.IsWarmRimOn ? "Warm Rim Light ON" : "Warm Rim Light OFF";
+                    }
+                    break;
+                case PadAction.ToggleDiyaGlow:
+                    if (_sceneBuilder != null)
+                    {
+                        _sceneBuilder.ToggleDiyaGlow();
+                        CoachFeedbackLabel = _sceneBuilder.IsDiyaGlowOn ? "Diya Wall Lamps ON" : "Diya Wall Lamps OFF";
+                    }
+                    break;
+                case PadAction.ToggleCoolFill:
+                    if (_sceneBuilder != null)
+                    {
+                        _sceneBuilder.ToggleCoolFillLight();
+                        CoachFeedbackLabel = _sceneBuilder.IsCoolFillOn ? "Cool Fill Light ON" : "Cool Fill Light OFF";
+                    }
                     break;
             }
         }
@@ -1010,6 +1290,12 @@ namespace VRRavanhatta
                 _guidesRoot.localScale = invScale;
             }
 
+            if (_rhythmHighway == null)
+            {
+                _rhythmHighway = gameObject.GetComponent<RavanhattaRhythmHighway>();
+                if (_rhythmHighway == null) _rhythmHighway = gameObject.AddComponent<RavanhattaRhythmHighway>();
+            }
+
             GameObject oldWorldPads = GameObject.Find("LearnTouchConsole");
             if (oldWorldPads != null && _padsRoot == null) SafeDestroy(oldWorldPads);
             Transform existingPads = instrument.transform.Find("LearnTouchPadsRoot");
@@ -1042,24 +1328,45 @@ namespace VRRavanhatta
 
                 var padDefs = new (PadAction action, string label)[]
                 {
+                    (PadAction.ToggleLearnMode,"QUIT LEARN"),
                     (PadAction.CycleStage,     "STAGE 2/4"),
-                    (PadAction.ToggleMoveMode, "JOY: MOVE 3D"),
                     (PadAction.PrevSong,       "< PREV SONG"),
                     (PadAction.NextSong,       "NEXT SONG >"),
                     (PadAction.CyclePhase,     "MODE: WAIT"),
                     (PadAction.CycleSpeed,     "SPEED: 0.75x"),
                     (PadAction.ToggleHold,     "HOLD: CHEST"),
                     (PadAction.CycleInputMode, "INPUT: AUTO"),
+                    (PadAction.ToggleMoveMode, "JOY: MOVE 3D"),
                     (PadAction.ResetPosition,  "RESET POS"),
-                    (PadAction.CalibrateWrist, "RECENTER")
+                    (PadAction.CalibrateWrist, "RECENTER"),
+                    (PadAction.CycleCameraMode,"CAM: OFF")
                 };
                 for (int i = 0; i < padDefs.Length; i++)
                 {
                     int col = i % 2;
                     int row = i / 2;
-                    float x = (col == 0 ? -0.086f : 0.086f);
-                    float y = 0.088f - row * 0.054f;
-                    CreateTouchPad(padDefs[i].action, padDefs[i].label, new Vector3(x, y, 0f), consoleCanvasGo.transform, uiFont);
+                    float x = col == 0 ? -0.090f : 0.090f;
+                    float y = 0.130f - row * 0.041f;
+                    CreateTouchPad(padDefs[i].action, padDefs[i].label, new Vector3(x, y, 0f), consoleCanvasGo.transform, uiFont, 0.162f, 0.036f, 16);
+                }
+
+                // Avatar Video Recorder + Optional Overlays (Learn/Menu) toggles
+                CreateTouchPad(PadAction.ToggleRecordAvatar, "REC VIDEO", new Vector3(-0.090f, -0.116f, 0f), consoleCanvasGo.transform, uiFont, 0.162f, 0.036f, 15);
+                CreateTouchPad(PadAction.ToggleRecordOverlays, "REC UI: OFF", new Vector3(0.090f, -0.116f, 0f), consoleCanvasGo.transform, uiFont, 0.162f, 0.036f, 15);
+
+                // Row of 5 Individual Stage Light Switches
+                var lightDefs = new (PadAction action, string label)[]
+                {
+                    (PadAction.ToggleKeyLight,  "KEY\nON"),
+                    (PadAction.ToggleSpotlight, "SPOT\nON"),
+                    (PadAction.ToggleWarmRim,   "RIM\nON"),
+                    (PadAction.ToggleDiyaGlow,  "DIYA\nON"),
+                    (PadAction.ToggleCoolFill,  "FILL\nON")
+                };
+                for (int i = 0; i < lightDefs.Length; i++)
+                {
+                    float lx = (i - 2) * 0.074f;
+                    CreateTouchPad(lightDefs[i].action, lightDefs[i].label, new Vector3(lx, -0.162f, 0f), consoleCanvasGo.transform, uiFont, 0.068f, 0.038f, 13);
                 }
 
                 BuildThreeAxisJoystickDeck(_padsRoot, consoleCanvasGo.transform, uiFont);
@@ -1071,8 +1378,8 @@ namespace VRRavanhatta
             var backingGo = GameObject.CreatePrimitive(PrimitiveType.Cube);
             backingGo.name = "LegendBacking";
             backingGo.transform.SetParent(padsRoot, false);
-            backingGo.transform.localPosition = new Vector3(0f, 0.204f, 0f);
-            backingGo.transform.localScale = new Vector3(0.392f, 0.160f, 0.012f);
+            backingGo.transform.localPosition = new Vector3(0f, 0.228f, 0f);
+            backingGo.transform.localScale = new Vector3(0.392f, 0.140f, 0.012f);
             SafeDestroy(backingGo.GetComponent<Collider>());
             ApplyEmissiveMaterial(backingGo.GetComponent<Renderer>(), new Color(0.05f, 0.08f, 0.12f), 0.10f, true);
 
@@ -1082,8 +1389,8 @@ namespace VRRavanhatta
             cardRt.anchorMin = new Vector2(0.5f, 0.5f);
             cardRt.anchorMax = new Vector2(0.5f, 0.5f);
             cardRt.pivot = new Vector2(0.5f, 0.5f);
-            cardRt.anchoredPosition = new Vector2(0f, 204f);
-            cardRt.sizeDelta = new Vector2(392f, 160f);
+            cardRt.anchoredPosition = new Vector2(0f, 228f);
+            cardRt.sizeDelta = new Vector2(392f, 140f);
             var bg = cardGo.AddComponent<Image>();
             bg.color = new Color(0.03f, 0.07f, 0.12f, 0.97f);
 
@@ -1101,7 +1408,7 @@ namespace VRRavanhatta
             titleTxt.fontStyle = FontStyle.Bold;
             titleTxt.alignment = TextAnchor.MiddleLeft;
             titleTxt.color = new Color(1.0f, 0.88f, 0.36f);
-            titleTxt.text = "HOW TO PLAY & 3D CIRCLES GUIDE";
+            titleTxt.text = "RAVANHATTA STUDIO & RHYTHM CONSOLE";
             AddCrispOutline(titleTxt);
 
             var bodyGo = new GameObject("LegendBody");
@@ -1121,10 +1428,10 @@ namespace VRRavanhatta
             bodyTxt.lineSpacing = 1.15f;
             bodyTxt.color = new Color(0.95f, 0.97f, 1.0f);
             bodyTxt.text =
-                "<color=#42F2FF>● BLUE CIRCLE:</color> Press Left Finger on string + Bow\n" +
-                "<color=#FFD859>● YELLOW CIRCLE:</color> Next note (follow gold slide line)\n" +
-                "<color=#45F5C8>● CYAN DOT:</color> Live finger position along neck & body\n" +
-                "<color=#FF9E44>● 3D JOYSTICKS (Below):</color> Push X/Y/Z Knobs to Move/Tilt";
+                "<color=#42F2FF>● RHYTHM TABS:</color> Incoming bars scroll into NOW Strike Line\n" +
+                "<color=#FFD859>● CAM & REC:</color> Preview & film 3rd-person Rajasthani Avatar\n" +
+                "<color=#45F5C8>● LIGHT SWITCHES:</color> Toggle Key / Spot / Rim / Diya / Fill\n" +
+                "<color=#FF9E44>● 3D JOYSTICKS (Bottom):</color> Move / Tilt Ravanhatta freely";
             AddCrispOutline(bodyTxt);
         }
 
@@ -1133,8 +1440,8 @@ namespace VRRavanhatta
             var deckBacking = GameObject.CreatePrimitive(PrimitiveType.Cube);
             deckBacking.name = "JoystickDeckBacking";
             deckBacking.transform.SetParent(padsRoot, false);
-            deckBacking.transform.localPosition = new Vector3(0f, -0.224f, -0.014f);
-            deckBacking.transform.localScale = new Vector3(0.392f, 0.124f, 0.036f);
+            deckBacking.transform.localPosition = new Vector3(0f, -0.246f, -0.014f);
+            deckBacking.transform.localScale = new Vector3(0.392f, 0.120f, 0.036f);
             SafeDestroy(deckBacking.GetComponent<Collider>());
             ApplyEmissiveMaterial(deckBacking.GetComponent<Renderer>(), new Color(0.05f, 0.08f, 0.12f), 0.10f, true);
 
@@ -1144,11 +1451,11 @@ namespace VRRavanhatta
             headerRt.anchorMin = new Vector2(0.5f, 0.5f);
             headerRt.anchorMax = new Vector2(0.5f, 0.5f);
             headerRt.pivot = new Vector2(0.5f, 0.5f);
-            headerRt.anchoredPosition = new Vector2(0f, -174f);
-            headerRt.sizeDelta = new Vector2(390f, 24f);
+            headerRt.anchoredPosition = new Vector2(0f, -196f);
+            headerRt.sizeDelta = new Vector2(390f, 22f);
             var headerTxt = headerGo.AddComponent<Text>();
             headerTxt.font = uiFont;
-            headerTxt.fontSize = 14;
+            headerTxt.fontSize = 13;
             headerTxt.fontStyle = FontStyle.Bold;
             headerTxt.alignment = TextAnchor.MiddleCenter;
             headerTxt.color = new Color(1.0f, 0.88f, 0.36f);
@@ -1168,7 +1475,7 @@ namespace VRRavanhatta
                 float x = (axis - 1) * 0.126f;
                 var joyRootGo = new GameObject($"AxisJoystick_{axis}");
                 joyRootGo.transform.SetParent(padsRoot, false);
-                joyRootGo.transform.localPosition = new Vector3(x, -0.220f, -0.032f);
+                joyRootGo.transform.localPosition = new Vector3(x, -0.242f, -0.032f);
 
                 var socketGo = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
                 socketGo.name = "BaseSocket";
@@ -1206,7 +1513,7 @@ namespace VRRavanhatta
                 lblRt.anchorMin = new Vector2(0.5f, 0.5f);
                 lblRt.anchorMax = new Vector2(0.5f, 0.5f);
                 lblRt.pivot = new Vector2(0.5f, 0.5f);
-                lblRt.anchoredPosition = new Vector2(x * 1000f, -264f);
+                lblRt.anchoredPosition = new Vector2(x * 1000f, -286f);
                 lblRt.sizeDelta = new Vector2(118f, 34f);
 
                 var titleGo = new GameObject("Title");
@@ -1454,6 +1761,25 @@ namespace VRRavanhatta
             tagRoot = go.transform;
         }
 
+        private static string SwaraNameFromHz(float hz)
+        {
+            if (hz < 151.5f) return "S";
+            if (hz < 160.5f) return "R(K)";
+            if (hz < 171f) return "R";
+            if (hz < 180f) return "G(K)";
+            if (hz < 190f) return "G";
+            if (hz < 202f) return "m";
+            if (hz < 214f) return "M";
+            if (hz < 227f) return "P";
+            if (hz < 241f) return "D(K)";
+            if (hz < 256f) return "D";
+            if (hz < 271f) return "N(K)";
+            if (hz < 285f) return "N";
+            if (hz < 312f) return "S'";
+            if (hz < 340f) return "R'";
+            return "G'(K)";
+        }
+
         private static string ShortSwaraLabel(string raw)
         {
             if (string.IsNullOrEmpty(raw)) return "Note";
@@ -1517,13 +1843,21 @@ namespace VRRavanhatta
             }
         }
 
-        private void CreateTouchPad(PadAction action, string label, Vector3 localPos, Transform canvasParent, Font uiFont)
+        private void CreateTouchPad(
+            PadAction action,
+            string label,
+            Vector3 localPos,
+            Transform canvasParent,
+            Font uiFont,
+            float widthMeters = 0.150f,
+            float heightMeters = 0.048f,
+            int fontSize = 18)
         {
             var padGo = GameObject.CreatePrimitive(PrimitiveType.Cube);
             padGo.name = $"Pad_{action}";
             padGo.transform.SetParent(_padsRoot, false);
             padGo.transform.localPosition = localPos;
-            padGo.transform.localScale = new Vector3(0.150f, 0.048f, 0.012f);
+            padGo.transform.localScale = new Vector3(widthMeters, heightMeters, 0.012f);
             SafeDestroy(padGo.GetComponent<Collider>());
 
             Renderer r = padGo.GetComponent<Renderer>();
@@ -1537,7 +1871,7 @@ namespace VRRavanhatta
             cardRt.anchorMax = new Vector2(0.5f, 0.5f);
             cardRt.pivot = new Vector2(0.5f, 0.5f);
             cardRt.anchoredPosition = new Vector2(localPos.x * 1000f, localPos.y * 1000f);
-            cardRt.sizeDelta = new Vector2(150f, 48f);
+            cardRt.sizeDelta = new Vector2(widthMeters * 1000f, heightMeters * 1000f);
             var bgImg = cardGo.AddComponent<Image>();
             bgImg.color = new Color(0.06f, 0.12f, 0.20f, 0.94f);
 
@@ -1548,9 +1882,9 @@ namespace VRRavanhatta
             fillRt.anchorMax = new Vector2(0f, 0f);
             fillRt.pivot = new Vector2(0f, 0f);
             fillRt.anchoredPosition = Vector2.zero;
-            fillRt.sizeDelta = new Vector2(0f, 6f);
+            fillRt.sizeDelta = new Vector2(0f, 5f);
             fillRt.offsetMin = new Vector2(0f, 0f);
-            fillRt.offsetMax = new Vector2(0f, 6f);
+            fillRt.offsetMax = new Vector2(0f, 5f);
             var fillImg = fillGo.AddComponent<Image>();
             fillImg.color = new Color(0.24f, 0.96f, 0.78f, 1f);
 
@@ -1559,11 +1893,11 @@ namespace VRRavanhatta
             var labelRt = labelGo.AddComponent<RectTransform>();
             labelRt.anchorMin = Vector2.zero;
             labelRt.anchorMax = Vector2.one;
-            labelRt.offsetMin = new Vector2(6f, 6f);
-            labelRt.offsetMax = new Vector2(-6f, -2f);
+            labelRt.offsetMin = new Vector2(4f, 4f);
+            labelRt.offsetMax = new Vector2(-4f, -2f);
             var t = labelGo.AddComponent<Text>();
             t.font = uiFont;
-            t.fontSize = 19;
+            t.fontSize = fontSize;
             t.fontStyle = FontStyle.Bold;
             t.alignment = TextAnchor.MiddleCenter;
             t.horizontalOverflow = HorizontalWrapMode.Wrap;
@@ -1591,7 +1925,8 @@ namespace VRRavanhatta
             string finger,
             int bowDir,
             bool onTarget,
-            float bowSpeed)
+            float bowSpeed,
+            bool highwayVisible = false)
         {
             if (_guidesRoot == null || instrument == null) return;
 
@@ -1611,36 +1946,40 @@ namespace VRRavanhatta
 
             if (_targetHaloTagRoot != null)
             {
-                _targetHaloTagRoot.position = targetWorld - instrument.transform.right * 0.130f + instrument.transform.forward * 0.032f;
-                BillboardTagToCamera(_targetHaloTagRoot);
-                string swaraShort = ShortSwaraLabel(RequiredNoteLabel);
-                string fingerWord = string.IsNullOrEmpty(finger) ? "Finger" : $"{finger} Finger";
-                string arrowTxt = bowDir >= 0 ? "-->" : "<--";
-                if (!string.IsNullOrEmpty(_customTargetTagOverride))
+                _targetHaloTagRoot.gameObject.SetActive(!highwayVisible);
+                if (!highwayVisible)
                 {
-                    _targetHaloTagText.text = _customTargetTagOverride;
-                    _targetHaloTagText.color = onTarget ? new Color(0.55f, 1.0f, 0.72f) : new Color(0.32f, 0.94f, 1.0f);
-                    if (_targetHaloTagBg != null) _targetHaloTagBg.color = onTarget
-                        ? new Color(0.05f, 0.26f, 0.15f, 0.94f)
-                        : new Color(0.04f, 0.12f, 0.18f, 0.92f);
-                }
-                else if (onTarget && bowSpeed >= 0.035f)
-                {
-                    _targetHaloTagText.text = $"GREAT SOUND! ({swaraShort})\nHold Steady...";
-                    _targetHaloTagText.color = new Color(0.55f, 1.0f, 0.72f);
-                    if (_targetHaloTagBg != null) _targetHaloTagBg.color = new Color(0.05f, 0.28f, 0.16f, 0.94f);
-                }
-                else if (onTarget)
-                {
-                    _targetHaloTagText.text = $"TOUCHED! ({swaraShort})\nNow Draw Gaj Bow {arrowTxt}";
-                    _targetHaloTagText.color = new Color(0.60f, 1.0f, 0.75f);
-                    if (_targetHaloTagBg != null) _targetHaloTagBg.color = new Color(0.05f, 0.24f, 0.14f, 0.94f);
-                }
-                else
-                {
-                    _targetHaloTagText.text = $"BLUE CIRCLE = TARGET\nPush {fingerWord} ({swaraShort})";
-                    _targetHaloTagText.color = ColorForFinger(finger);
-                    if (_targetHaloTagBg != null) _targetHaloTagBg.color = new Color(0.04f, 0.12f, 0.18f, 0.92f);
+                    _targetHaloTagRoot.position = targetWorld - instrument.transform.right * 0.130f + instrument.transform.forward * 0.032f;
+                    BillboardTagToCamera(_targetHaloTagRoot);
+                    string swaraShort = ShortSwaraLabel(RequiredNoteLabel);
+                    string fingerWord = string.IsNullOrEmpty(finger) ? "Finger" : $"{finger} Finger";
+                    string arrowTxt = bowDir >= 0 ? "-->" : "<--";
+                    if (!string.IsNullOrEmpty(_customTargetTagOverride))
+                    {
+                        _targetHaloTagText.text = _customTargetTagOverride;
+                        _targetHaloTagText.color = onTarget ? new Color(0.55f, 1.0f, 0.72f) : new Color(0.32f, 0.94f, 1.0f);
+                        if (_targetHaloTagBg != null) _targetHaloTagBg.color = onTarget
+                            ? new Color(0.05f, 0.26f, 0.15f, 0.94f)
+                            : new Color(0.04f, 0.12f, 0.18f, 0.92f);
+                    }
+                    else if (onTarget && bowSpeed >= 0.035f)
+                    {
+                        _targetHaloTagText.text = $"GREAT SOUND! ({swaraShort})\nHold Steady...";
+                        _targetHaloTagText.color = new Color(0.55f, 1.0f, 0.72f);
+                        if (_targetHaloTagBg != null) _targetHaloTagBg.color = new Color(0.05f, 0.28f, 0.16f, 0.94f);
+                    }
+                    else if (onTarget)
+                    {
+                        _targetHaloTagText.text = $"TOUCHED! ({swaraShort})\nNow Draw Gaj Bow {arrowTxt}";
+                        _targetHaloTagText.color = new Color(0.60f, 1.0f, 0.75f);
+                        if (_targetHaloTagBg != null) _targetHaloTagBg.color = new Color(0.05f, 0.24f, 0.14f, 0.94f);
+                    }
+                    else
+                    {
+                        _targetHaloTagText.text = $"BLUE CIRCLE = TARGET\nPush {fingerWord} ({swaraShort})";
+                        _targetHaloTagText.color = ColorForFinger(finger);
+                        if (_targetHaloTagBg != null) _targetHaloTagBg.color = new Color(0.04f, 0.12f, 0.18f, 0.92f);
+                    }
                 }
             }
 
@@ -1653,8 +1992,9 @@ namespace VRRavanhatta
             }
             if (_nextHaloTagRoot != null)
             {
-                _nextHaloTagRoot.gameObject.SetActive(showNext);
-                if (showNext)
+                bool showNextTag = showNext && !highwayVisible;
+                _nextHaloTagRoot.gameObject.SetActive(showNextTag);
+                if (showNextTag)
                 {
                     Vector3 nextTagWorld = nextWorld - instrument.transform.right * 0.125f + instrument.transform.forward * 0.028f;
                     if (_targetHaloTagRoot != null && Vector3.Distance(nextTagWorld, _targetHaloTagRoot.position) < 0.105f)
@@ -1702,12 +2042,16 @@ namespace VRRavanhatta
                 }
                 if (_bowArrowTagRoot != null)
                 {
-                    _bowArrowTagRoot.position = bridgeWorld - instrument.transform.right * 0.145f + instrument.transform.up * 0.055f + instrument.transform.forward * 0.035f;
-                    BillboardTagToCamera(_bowArrowTagRoot);
-                    _bowArrowTagText.text = bowMatch
-                        ? "GOOD BOWING!"
-                        : $"BOW ACROSS BRIDGE {(bowDir >= 0 ? "-->" : "<--")}";
-                    _bowArrowTagText.color = bowMatch ? new Color(0.55f, 1.0f, 0.72f) : new Color(1.0f, 0.84f, 0.34f);
+                    _bowArrowTagRoot.gameObject.SetActive(!highwayVisible);
+                    if (!highwayVisible)
+                    {
+                        _bowArrowTagRoot.position = bridgeWorld - instrument.transform.right * 0.145f + instrument.transform.up * 0.055f + instrument.transform.forward * 0.035f;
+                        BillboardTagToCamera(_bowArrowTagRoot);
+                        _bowArrowTagText.text = bowMatch
+                            ? "GOOD BOWING!"
+                            : $"BOW ACROSS BRIDGE {(bowDir >= 0 ? "-->" : "<--")}";
+                        _bowArrowTagText.color = bowMatch ? new Color(0.55f, 1.0f, 0.72f) : new Color(1.0f, 0.84f, 0.34f);
+                    }
                 }
             }
         }

@@ -70,7 +70,7 @@ namespace VRRavanhatta
                 new[] { 0.62f, 0.60f, 0.80f });
             // Wrist cuff
             AddTube(new[] { ForearmPointIdx, 0 },
-                new[] { 0.0185f, 0.0160f },
+                new[] { 0.0225f, 0.0175f },
                 new[] { 0.80f, 0.80f });
 
             int vertCount = 0;
@@ -117,8 +117,10 @@ namespace VRRavanhatta
             mf.sharedMesh = _mesh;
             var mr = _go.AddComponent<MeshRenderer>();
             mr.sharedMaterial = skinMaterial;
-            mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-            mr.receiveShadows = false;
+            mr.shadowCastingMode = Application.platform == RuntimePlatform.Android
+                ? UnityEngine.Rendering.ShadowCastingMode.Off
+                : UnityEngine.Rendering.ShadowCastingMode.On;
+            mr.receiveShadows = true;
             _go.SetActive(false);
         }
 
@@ -141,7 +143,7 @@ namespace VRRavanhatta
             if (_mesh != null) Object.Destroy(_mesh);
         }
 
-        public void UpdateMesh(Vector3[] bones, bool visible)
+        public void UpdateMesh(Vector3[] bones, bool visible, Vector3? elbowWorldPos = null, Vector3? wristSocketWorldPos = null)
         {
             if (_go == null) return;
             if (!visible || bones == null || bones.Length < 24)
@@ -162,7 +164,29 @@ namespace VRRavanhatta
             for (int i = 0; i < 24; i++) _points[i] = bones[i];
             Vector3 mcpAvg = (bones[6] + bones[9] + bones[12] + bones[16]) * 0.25f;
             Vector3 handDir = (mcpAvg - wrist).normalized;
-            _points[ForearmPointIdx] = wrist - handDir * (0.085f * scale);
+            if (wristSocketWorldPos.HasValue && elbowWorldPos.HasValue)
+            {
+                Vector3 fromSocketToElbow = elbowWorldPos.Value - wristSocketWorldPos.Value;
+                Vector3 sleeveDir = fromSocketToElbow.sqrMagnitude > 0.0004f
+                    ? fromSocketToElbow.normalized
+                    : ((elbowWorldPos.Value - wrist).sqrMagnitude > 0.0004f ? (elbowWorldPos.Value - wrist).normalized : -handDir);
+                Vector3 tuckedAnchor = wristSocketWorldPos.Value + sleeveDir * (0.075f * scale);
+                Vector3 delta = tuckedAnchor - wrist;
+                if (delta.magnitude > 0.22f)
+                {
+                    tuckedAnchor = wrist + delta.normalized * 0.22f;
+                }
+                _points[ForearmPointIdx] = tuckedAnchor;
+            }
+            else if (elbowWorldPos.HasValue && (elbowWorldPos.Value - wrist).sqrMagnitude > 0.0004f)
+            {
+                Vector3 toElbow = (elbowWorldPos.Value - wrist).normalized;
+                _points[ForearmPointIdx] = wrist + toElbow * (0.075f * scale);
+            }
+            else
+            {
+                _points[ForearmPointIdx] = wrist - handDir * (0.085f * scale);
+            }
             _points[PalmMidPointIdx] = Vector3.Lerp(wrist, mcpAvg, 0.55f);
 
             Vector3 n = Vector3.Cross(bones[16] - bones[6], bones[9] - wrist);
