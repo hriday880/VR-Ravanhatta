@@ -21,6 +21,7 @@ SONG_INTRO_SEC = 0.35  # Matches GajBowController.SongIntroSec exactly
 REPO_ROOT = Path(__file__).resolve().parent
 VIOLIN_DIR = REPO_ROOT / "VRRavanhatta" / "Assets" / "Resources" / "ViolinAudio"
 RAVAN_DIR = REPO_ROOT / "VRRavanhatta" / "Assets" / "Resources" / "RavanhattaAudio"
+BHOPA_DIR = REPO_ROOT / "VRRavanhatta" / "Assets" / "Resources" / "BhopaRavanhattaAudio"
 OUT_WAV = REPO_ROOT / "shiv_tandav_audio.wav"
 OUT_TIMELINE = REPO_ROOT / "shiv_tandav_timeline.tsv"
 
@@ -65,6 +66,25 @@ RAVAN_SPECS = [
     ("Pa_Mandra_165Hz.wav", 164.06),
     ("Sa_Madhya_294Hz.wav", 293.70),
 ]
+
+# Exact 13-note period-locked Option 1 Bhopa Authentic Ravanhatta bank (matching RavanhattaInstrument.BuildMultiSampleBank)
+BHOPA_SPECS = [
+    ("Bhopa_G2_98Hz.wav", 97.92),
+    ("Bhopa_A2_110Hz.wav", 110.14),
+    ("Bhopa_C3_131Hz.wav", 131.08),
+    ("Bhopa_D3_Sa_147Hz.wav", 147.12),
+    ("Bhopa_E3_Re_165Hz.wav", 165.34),
+    ("Bhopa_F3_ga_177Hz.wav", 176.54),
+    ("Bhopa_Fs3_Ga_184Hz.wav", 183.90),
+    ("Bhopa_G3_Ma_196Hz.wav", 196.16),
+    ("Bhopa_A3_Pa_220Hz.wav", 220.68),
+    ("Bhopa_Bb3_DhaK_234Hz.wav", 233.80),
+    ("Bhopa_Cs4_Ni_277Hz.wav", 277.18),
+    ("Bhopa_D4_Sa_294Hz.wav", 294.24),
+    ("Bhopa_F4_GaK_349Hz.wav", 349.23),
+]
+BHOPA_DRONE_FILE = "Bhopa_Drone_SaPa_147Hz.wav"
+BHOPA_TARAB_FILE = "Bhopa_Tarab_Shimmer_294Hz.wav"
 
 # Exact 17-line harmonium notation transcribed verbatim from user input
 VERSE_LINES: List[Tuple[str, str]] = [
@@ -229,6 +249,33 @@ def load_seamless_loop(path: Path, i0_frac: float, i1_frac: float) -> Tuple[int,
     return sr, seg.astype(np.float32)
 
 
+def load_exact_loop(path: Path) -> Tuple[int, np.ndarray]:
+    """Load an already period-locked WAV loop without destructive end crossfading."""
+    with wave.open(str(path), "rb") as wf:
+        sr = wf.getframerate()
+        nch = wf.getnchannels()
+        nfr = wf.getnframes()
+        raw = np.frombuffer(wf.readframes(nfr), dtype=np.int16).astype(np.float32) / 32768.0
+    mono = raw.reshape(-1, nch).mean(axis=1).astype(np.float32)
+    rms = float(np.sqrt(np.mean(mono ** 2)))
+    if rms > 1e-5:
+        mono *= 0.25 / rms
+    return sr, mono
+
+
+def tile_loop_resampled(path: Path, n_samples: int) -> np.ndarray:
+    """Resample a seamless loop to SAMPLE_RATE and tile it cleanly to n_samples."""
+    sr, loop = load_exact_loop(path)
+    if sr != SAMPLE_RATE:
+        ratio = SAMPLE_RATE / float(sr)
+        out_len = max(1, int(round(len(loop) * ratio)))
+        x_old = np.linspace(0.0, 1.0, len(loop), endpoint=False)
+        x_new = np.linspace(0.0, 1.0, out_len, endpoint=False)
+        loop = np.interp(x_new, x_old, loop).astype(np.float32)
+    reps = (n_samples // len(loop)) + 1
+    return np.tile(loop, reps)[:n_samples].astype(np.float32)
+
+
 def pick_nearest(bank: List[Tuple[float, int, np.ndarray]], target_hz: float) -> Tuple[float, int, np.ndarray]:
     return min(bank, key=lambda item: abs(math.log2(max(20.0, target_hz) / item[0])))
 
@@ -284,20 +331,37 @@ def apply_biquad_peaking(sig: np.ndarray, f0: float, q: float, gain_db: float) -
     return signal.lfilter(b, a_coef, sig, axis=0).astype(np.float32)
 
 
-def render_audio(tempo_scale: float = 1.0, repeats: int = 1) -> None:
-    events = build_solo_events(tempo_scale=tempo_scale, repeats=repeats)
+def synthesize_performance_wav(
+    events: List[Tuple[float, float, float, float, bool]],
+    out_wav: Path,
+    bank: str = "bhopa",
+    label: str = "RavanhattaSolo",
+    glide_hold_sec: float = 0.110,
+    glide_norm_sec: float = 0.045,
+    vib_cents: float = 16.0,
+    vib_rate_hz: float = 5.0,
+) -> float:
+    """
+    Shared pure-solo Ravanhatta synthesis engine (zero drums / zero external instruments).
+    Supports:
+      - bank='bhopa'  : 13-clip period-locked BhopaRavanhattaAudio + Joda drone + Tarab shimmer
+      - bank='legacy' : earlier Violin + Raw Ravanhatta + Jawari harmonic blend
+    """
+    if bank == "bhopa" and not BHOPA_DIR.is_dir():
+        raise FileNotFoundError(f"Missing BhopaRavanhattaAudio directory: {BHOPA_DIR}")
+
     last_end = max(t0 + d for t0, d, _, _, _ in events)
     tail_sec = 1.85
     total_dur = last_end + tail_sec
     n_samples = int(round(total_dur * SAMPLE_RATE))
 
-    print(
-        f"[RavanhattaSolo] Rendering {len(events)} pure solo notes from 17 harmonium lines "
-        f"(tempo={tempo_scale:.2f}x, repeats={repeats}, dur={total_dur:.2f}s)..."
-    )
+    print(f"[{label}] Synthesizing {len(events)} pure solo notes (bank={bank}, dur={total_dur:.2f}s)...")
 
-    violins = [(f0, *load_seamless_loop(VIOLIN_DIR / fn, 0.18, 0.82)) for fn, f0 in VIOLIN_SPECS]
-    ravans = [(f0, *load_seamless_loop(RAVAN_DIR / fn, 0.14, 0.86)) for fn, f0 in RAVAN_SPECS]
+    if bank == "bhopa":
+        bhopa_bank = [(f0, *load_exact_loop(BHOPA_DIR / fn)) for fn, f0 in BHOPA_SPECS]
+    else:
+        violins = [(f0, *load_seamless_loop(VIOLIN_DIR / fn, 0.18, 0.82)) for fn, f0 in VIOLIN_SPECS]
+        ravans = [(f0, *load_seamless_loop(RAVAN_DIR / fn, 0.14, 0.86)) for fn, f0 in RAVAN_SPECS]
 
     solo_buf = np.zeros(n_samples, dtype=np.float32)
     bow_activity = np.zeros(n_samples, dtype=np.float32)
@@ -307,7 +371,6 @@ def render_audio(tempo_scale: float = 1.0, repeats: int = 1) -> None:
         next_gap = (events[idx + 1][0] - (t0 + dur)) if (idx + 1 < len(events)) else 999.0
         contiguous_next = next_gap < 0.025
 
-        # Smooth 6ms bow-reversal overlap when flowing continuously; clean release before breaths
         play_dur = dur + (0.006 if contiguous_next else 0.015)
         n = int(round(play_dur * SAMPLE_RATE))
         i0 = int(round(t0 * SAMPLE_RATE))
@@ -317,28 +380,26 @@ def render_audio(tempo_scale: float = 1.0, repeats: int = 1) -> None:
         t_local = np.arange(cnt, dtype=np.float64) / SAMPLE_RATE
 
         hz_arr = np.full(cnt, hz, dtype=np.float64)
-        # Singing Indian meend glide on pitch transitions
         if abs(prev_hz - hz) > 1.0:
-            glide_sec = min(0.110 if is_hold else 0.045, play_dur * 0.28)
+            glide_sec = min(glide_hold_sec if is_hold else glide_norm_sec, play_dur * 0.28)
             u_g = np.clip(t_local / max(0.015, glide_sec), 0.0, 1.0)
             s_g = u_g * u_g * (3.0 - 2.0 * u_g)
             hz_arr = prev_hz * ((hz / prev_hz) ** s_g)
 
-        # Expressive vocal-style vibrato on held notes & longer syllables
         if (is_hold or play_dur >= 0.34) and play_dur >= 0.30:
             vib_env = np.clip((t_local - 0.10) / 0.16, 0.0, 1.0)
-            cents = 16.0 * vib_env * np.sin(2.0 * math.pi * 5.0 * t_local)
+            cents = vib_cents * vib_env * np.sin(2.0 * math.pi * vib_rate_hz * t_local)
             hz_arr *= 2.0 ** (cents / 1200.0)
 
         seed = (idx * 0.217) % 1.0
-        v_sig = sample_loop_pitch(violins, hz_arr, hz, seed)
-        r_sig = sample_loop_pitch(ravans, hz_arr, hz, (seed + 0.37) % 1.0)
-        j_sig = jawari_harmonic_voice(hz_arr, seed)
+        if bank == "bhopa":
+            note_wave = sample_loop_pitch(bhopa_bank, hz_arr, hz, seed)
+        else:
+            v_sig = sample_loop_pitch(violins, hz_arr, hz, seed)
+            r_sig = sample_loop_pitch(ravans, hz_arr, hz, (seed + 0.37) % 1.0)
+            j_sig = jawari_harmonic_voice(hz_arr, seed)
+            note_wave = 0.42 * v_sig + 0.23 * r_sig + 0.35 * j_sig
 
-        # Blend: 42% Violin body + 23% Ravanhatta folk grit + 35% Jawari singing harmonics
-        note_wave = 0.42 * v_sig + 0.23 * r_sig + 0.35 * j_sig
-
-        # Smooth singing bow envelope (no harsh ticks or choppy gaps)
         atk_n = max(16, int(min(0.018, play_dur * 0.14) * SAMPLE_RATE))
         rel_n = max(24, int(min(0.024 if contiguous_next else (0.065 if not is_hold else 0.16), play_dur * 0.30) * SAMPLE_RATE))
         env = np.ones(cnt, dtype=np.float32)
@@ -348,23 +409,33 @@ def render_audio(tempo_scale: float = 1.0, repeats: int = 1) -> None:
         solo_buf[i0:i0 + cnt] += (note_wave * env * vel).astype(np.float32)
         bow_activity[i0:i0 + cnt] = np.maximum(bow_activity[i0:i0 + cnt], env * vel)
 
-    # =========================================================================
-    # WARM TUBE + CABINET SCULPTING MATCHING yt_ref.m4a SPECTRAL ENVELOPE
-    # (Strong 180-700 Hz warmth, 850 Hz anti-honk scoop, 1620 Hz singing peak,
-    #  steep warm rolloff above 2400 Hz -> zero fizz!)
-    # =========================================================================
-    warm = (np.tanh(solo_buf * 1.42) * 0.65 + solo_buf * 0.35).astype(np.float32)
+    if bank == "bhopa":
+        # Smooth bow-coupled resonance envelope for Joda Sa+Pa drone & Tarab sympathetic shimmer
+        sos_env = signal.butter(1, 3.8, btype="lowpass", fs=SAMPLE_RATE, output="sos")
+        sym_env = np.clip(signal.sosfilt(sos_env, bow_activity), 0.0, 1.15).astype(np.float32)
 
-    sos_hp = signal.butter(2, 115.0, btype="highpass", fs=SAMPLE_RATE, output="sos")
-    sos_lp = signal.butter(4, 2400.0, btype="lowpass", fs=SAMPLE_RATE, output="sos")
-    dry = signal.sosfilt(sos_lp, signal.sosfilt(sos_hp, warm)).astype(np.float32)
+        drone_sig = tile_loop_resampled(BHOPA_DIR / BHOPA_DRONE_FILE, n_samples)
+        tarab_sig = tile_loop_resampled(BHOPA_DIR / BHOPA_TARAB_FILE, n_samples)
+        raw_mix = solo_buf + (0.16 * sym_env * drone_sig) + (0.20 * sym_env * tarab_sig)
 
-    dry = apply_biquad_peaking(dry, 220.0, 1.1, 2.0)
-    dry = apply_biquad_peaking(dry, 440.0, 1.2, 2.8)
-    dry = apply_biquad_peaking(dry, 850.0, 1.3, -3.5)
-    dry = apply_biquad_peaking(dry, 1620.0, 2.0, 11.5)
+        warm = (np.tanh(raw_mix * 1.18) * 0.72 + raw_mix * 0.28).astype(np.float32)
+        sos_hp = signal.butter(2, 95.0, btype="highpass", fs=SAMPLE_RATE, output="sos")
+        sos_lp = signal.butter(4, 4200.0, btype="lowpass", fs=SAMPLE_RATE, output="sos")
+        dry = signal.sosfilt(sos_lp, signal.sosfilt(sos_hp, warm)).astype(np.float32)
+        # Preserve Bhopa goat-skin warmth + nasal vocal presence without harsh shrillness
+        dry = apply_biquad_peaking(dry, 440.0, 1.2, 1.8)
+        dry = apply_biquad_peaking(dry, 1120.0, 1.4, 2.2)
+    else:
+        warm = (np.tanh(solo_buf * 1.42) * 0.65 + solo_buf * 0.35).astype(np.float32)
+        sos_hp = signal.butter(2, 115.0, btype="highpass", fs=SAMPLE_RATE, output="sos")
+        sos_lp = signal.butter(4, 2400.0, btype="lowpass", fs=SAMPLE_RATE, output="sos")
+        dry = signal.sosfilt(sos_lp, signal.sosfilt(sos_hp, warm)).astype(np.float32)
+        dry = apply_biquad_peaking(dry, 220.0, 1.1, 2.0)
+        dry = apply_biquad_peaking(dry, 440.0, 1.2, 2.8)
+        dry = apply_biquad_peaking(dry, 850.0, 1.3, -3.5)
+        dry = apply_biquad_peaking(dry, 1620.0, 2.0, 11.5)
 
-    # Rich ambient stage hall reverb (matching yt_ref's 0:00-0:14 solo acoustic space)
+    # Rich ambient stage hall reverb
     sos_rev_hp = signal.butter(2, 210.0, btype="highpass", fs=SAMPLE_RATE, output="sos")
     rev_src = signal.sosfilt(sos_rev_hp, dry).astype(np.float32)
     verb_l = np.zeros(n_samples, dtype=np.float32)
@@ -397,7 +468,7 @@ def render_audio(tempo_scale: float = 1.0, repeats: int = 1) -> None:
     stereo[-fout:] *= np.linspace(1.0, 0.0, fout, dtype=np.float32)[:, None]
 
     pcm = np.clip(stereo * 32767.0, -32767, 32767).astype("<i2")
-    with wave.open(str(OUT_WAV), "wb") as wf:
+    with wave.open(str(out_wav), "wb") as wf:
         wf.setnchannels(2)
         wf.setsampwidth(2)
         wf.setframerate(SAMPLE_RATE)
@@ -405,7 +476,18 @@ def render_audio(tempo_scale: float = 1.0, repeats: int = 1) -> None:
 
     rms = float(np.sqrt(np.mean(stereo ** 2)))
     peak = float(np.max(np.abs(stereo)))
-    print(f"[RavanhattaSolo] Saved pure solo Ravanhatta -> {OUT_WAV} ({OUT_WAV.stat().st_size} bytes, dur={n_samples/SAMPLE_RATE:.2f}s, rms={rms:.4f}, peak={peak:.4f})")
+    print(f"[{label}] Saved -> {out_wav} ({out_wav.stat().st_size} bytes, dur={n_samples/SAMPLE_RATE:.2f}s, rms={rms:.4f}, peak={peak:.4f})")
+    return total_dur
+
+
+def render_audio(tempo_scale: float = 1.0, repeats: int = 1, bank: str = "bhopa") -> None:
+    events = build_solo_events(tempo_scale=tempo_scale, repeats=repeats)
+    total_dur = synthesize_performance_wav(
+        events=events,
+        out_wav=OUT_WAV,
+        bank=bank,
+        label="RavanhattaSolo",
+    )
     export_timeline_tsv(events, total_dur)
 
 
@@ -442,8 +524,9 @@ def main() -> int:
     parser = argparse.ArgumentParser(description="Convert Shiv Tandav harmonium Sargam notations to pure solo Ravanhatta audio.")
     parser.add_argument("--tempo", type=float, default=1.0, help="Tempo multiplier (1.0 = natural breathing pace, >1.0 faster, <1.0 slower).")
     parser.add_argument("--repeats", type=int, default=1, help="Number of times to repeat the 16 verse lines before 'Om namah shivaay' (default: 1).")
+    parser.add_argument("--bank", choices=("bhopa", "legacy"), default="bhopa", help="Sample bank: bhopa (Option 1 BhopaRavanhattaAudio) or legacy (Violin+Jawari).")
     args = parser.parse_args()
-    render_audio(tempo_scale=args.tempo, repeats=args.repeats)
+    render_audio(tempo_scale=args.tempo, repeats=args.repeats, bank=args.bank)
     return 0
 
 

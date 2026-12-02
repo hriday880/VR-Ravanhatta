@@ -13,12 +13,15 @@ using VRRavanhatta;
 
 /// <summary>
 /// Photorealistic multi-camera-angle URP batch renderer for both "Shiv Tandav Stotram"
-/// and "Happy Birthday" on solo Ravanhatta.
+/// and "Happy Birthday" on solo Ravanhatta, synchronized to the latest BhopaRavanhattaAudio
+/// runtime, multi-mesh *_HiddenHeadSplit rig, 0.04m IK cap, and SwaraMarkers toggle behavior.
 /// Produces crisp 1080p30+ cinema reels with ACES Tonemapping, Bokeh Depth of Field,
 /// Bloom, Color Grading, SMAA+4xMSAA, warm Haveli lighting, and dynamic camera choreography:
-///   - master   : 7-angle Director's Cut (Low Hero, Macro Bow/Katori, Macro Dandi, OTS POV,
-///                Courtyard Crane, Side-Profile Rim, Regal Orbit Finale)
-///   - closeup  : Intimate Macro Performance Reel (Macro Bow, Macro Neck, Portrait, OTS POV)
+///   - master      : 7-angle Director's Cut (Low Hero, Macro Bow/Katori, Macro Dandi, OTS POV,
+///                   Courtyard Crane, Side-Profile Rim, Regal Orbit Finale)
+///   - closeup     : Intimate Macro Performance Reel (Macro Bow, Macro Neck, Portrait, OTS POV)
+///   - pov         : First-person seated VR-POV using multi-mesh *_HiddenHeadSplit
+///   - low_hero / ots_pov / crane_sweep : Individual standalone reels
 /// </summary>
 public static class RenderCinematicVideos
 {
@@ -197,7 +200,7 @@ public static class RenderCinematicVideos
 
     private static List<string> ParseReels(string reelsCsv)
     {
-        var valid = new HashSet<string> { "master", "closeup", "low_hero", "ots_pov", "crane_sweep" };
+        var valid = new HashSet<string> { "master", "closeup", "pov", "low_hero", "ots_pov", "crane_sweep" };
         var result = new List<string>();
         foreach (string raw in reelsCsv.Split(','))
         {
@@ -205,7 +208,7 @@ public static class RenderCinematicVideos
             if (string.IsNullOrEmpty(r)) continue;
             if (!valid.Contains(r))
             {
-                throw new ArgumentException($"Unsupported CINEMATIC_REELS item '{r}'. Supported: master, closeup, low_hero, ots_pov, crane_sweep.");
+                throw new ArgumentException($"Unsupported CINEMATIC_REELS item '{r}'. Supported: master, closeup, pov, low_hero, ots_pov, crane_sweep.");
             }
             if (!result.Contains(r)) result.Add(r);
         }
@@ -281,7 +284,8 @@ public static class RenderCinematicVideos
         }
 
         bow.SelectMelody(songIdx);
-        bow.desktopBowSweepAmplitude = 0.145f;
+        // Tightened to fit within the new 0.04m IK forearm stretch cap in RajasthaniAvatarController
+        bow.desktopBowSweepAmplitude = 0.130f;
         bow.SyncBowBaseToInstrument();
         bow.SetOfflineBareHandSimulation(true);
 
@@ -292,6 +296,9 @@ public static class RenderCinematicVideos
         var pipes = new Dictionary<string, FfmpegPipe>(reels.Count);
         var qaTargets = BuildQaFrameMap(fps, totalFrames);
         int logStep = Mathf.Max(1, fps * 10);
+
+        bool hasPovReel = reels.Contains("pov");
+        bool hasThirdPersonReel = reels.Count > (hasPovReel ? 1 : 0);
 
         using (CinemaRigContext rig = SetupCinemaRig(width, height))
         {
@@ -308,29 +315,44 @@ public static class RenderCinematicVideos
                     float t = f / (float)fps;
                     UpdateMusicianAndAtmosphereAtTime(t, f == 0, seatedEyeBase, rig.MainCam, inst, bow, playerAv, builder);
 
-                    if (playerAv != null)
-                    {
-                        playerAv.SetThirdPersonCapturePose(true, rig.MainCam.transform.rotation);
-                    }
-
                     qaTargets.TryGetValue(f, out string qaTag);
 
-                    foreach (string reel in reels)
+                    if (hasPovReel)
                     {
-                        CinemaShot shot = EvaluateReelShot(reel, t, durationSec, playerAv, inst, bow, bowHandleAnchor);
-                        ApplyCinemaShot(rig, shot);
-                        RenderCameraFrame(rig.CinemaCam, rig.Rt, rig.ReadTex, width, height, pipes[reel]);
-
+                        if (playerAv != null) playerAv.SetThirdPersonCapturePose(false, Quaternion.identity);
+                        if (rig.Dof != null) rig.Dof.active = false;
+                        RenderCameraFrame(rig.MainCam, rig.Rt, rig.ReadTex, width, height, pipes["pov"]);
                         if (!string.IsNullOrEmpty(qaDir) && !string.IsNullOrEmpty(qaTag))
                         {
-                            string qaPath = Path.Combine(qaDir, $"qa_{song.Key}_{reel}_{qaTag}.png");
-                            File.WriteAllBytes(qaPath, rig.ReadTex.EncodeToPNG());
+                            File.WriteAllBytes(Path.Combine(qaDir, $"qa_{song.Key}_pov_{qaTag}.png"), rig.ReadTex.EncodeToPNG());
                         }
                     }
 
-                    if (playerAv != null)
+                    if (hasThirdPersonReel)
                     {
-                        playerAv.SetThirdPersonCapturePose(false, Quaternion.identity);
+                        if (playerAv != null)
+                        {
+                            playerAv.SetThirdPersonCapturePose(true, rig.MainCam.transform.rotation);
+                        }
+                        if (rig.Dof != null) rig.Dof.active = true;
+
+                        foreach (string reel in reels)
+                        {
+                            if (reel == "pov") continue;
+                            CinemaShot shot = EvaluateReelShot(reel, t, durationSec, playerAv, inst, bow, bowHandleAnchor);
+                            ApplyCinemaShot(rig, shot);
+                            RenderCameraFrame(rig.CinemaCam, rig.Rt, rig.ReadTex, width, height, pipes[reel]);
+
+                            if (!string.IsNullOrEmpty(qaDir) && !string.IsNullOrEmpty(qaTag))
+                            {
+                                File.WriteAllBytes(Path.Combine(qaDir, $"qa_{song.Key}_{reel}_{qaTag}.png"), rig.ReadTex.EncodeToPNG());
+                            }
+                        }
+
+                        if (playerAv != null)
+                        {
+                            playerAv.SetThirdPersonCapturePose(false, Quaternion.identity);
+                        }
                     }
 
                     if (f % logStep == 0 || f == totalFrames - 1)
@@ -371,6 +393,8 @@ public static class RenderCinematicVideos
         Transform moveRootTr = inst.transform.Find("MoveHandleRoot");
         if (moveRootTr != null) DestroyImmediateIfFound(moveRootTr.gameObject);
 
+        // Disable LearnMode FIRST (its SetLearnModeEnabled(false) re-enables SwaraMarkers in updated runtime),
+        // then permanently strip SwaraMarkers / LeftHandFingerGuide / FingerContactRing for clean cinema frames.
         if (learn != null) learn.SetLearnModeEnabled(false);
         foreach (var hw in Resources.FindObjectsOfTypeAll<RavanhattaRhythmHighway>())
         {
@@ -394,10 +418,12 @@ public static class RenderCinematicVideos
         SetInactiveIfFound("AvatarCamMonitor");
 
         Transform swaraMarkers = inst.transform.Find("SwaraMarkers");
-        if (swaraMarkers != null) swaraMarkers.gameObject.SetActive(false);
+        if (swaraMarkers != null) DestroyImmediateIfFound(swaraMarkers.gameObject);
         Transform fingerGuide = inst.transform.Find("LeftHandFingerGuide");
-        if (fingerGuide != null) fingerGuide.gameObject.SetActive(false);
-        if (inst.fingerIndicator != null) inst.fingerIndicator.gameObject.SetActive(false);
+        if (fingerGuide != null) DestroyImmediateIfFound(fingerGuide.gameObject);
+        Transform contactRing = inst.transform.Find("FingerContactRing");
+        if (contactRing != null) DestroyImmediateIfFound(contactRing.gameObject);
+        if (inst.fingerIndicator != null) DestroyImmediateIfFound(inst.fingerIndicator.gameObject);
     }
 
     private static CinemaRigContext SetupCinemaRig(int width, int height)
@@ -405,9 +431,20 @@ public static class RenderCinematicVideos
         Camera mainCam = Camera.main;
         if (mainCam == null) throw new InvalidOperationException("Main Camera missing.");
         mainCam.stereoTargetEye = StereoTargetEyeMask.None;
+        mainCam.allowHDR = true;
+        mainCam.allowMSAA = true;
+        mainCam.fieldOfView = 72f;
+        mainCam.nearClipPlane = 0.04f;
+        mainCam.farClipPlane = 45f;
         mainCam.cullingMask &= ~((1 << RajasthaniAvatarController.ThirdPersonOnlyLayer)
             | (1 << AvatarCameraRecorder.OverlayLayer)
             | (1 << AvatarCameraRecorder.CamRigLayer));
+
+        var mainUrp = mainCam.GetComponent<UniversalAdditionalCameraData>();
+        if (mainUrp == null) mainUrp = mainCam.gameObject.AddComponent<UniversalAdditionalCameraData>();
+        mainUrp.renderPostProcessing = true;
+        mainUrp.antialiasing = AntialiasingMode.SubpixelMorphologicalAntiAliasing;
+        mainUrp.antialiasingQuality = AntialiasingQuality.High;
 
         var volumeGo = new GameObject("PhotorealCinemaVolume");
         var vol = volumeGo.AddComponent<Volume>();
@@ -489,7 +526,7 @@ public static class RenderCinematicVideos
 
     private static void ConfigurePhotorealCinemaLighting(Vector3 seatedEyeBase)
     {
-        foreach (Light l in UnityEngine.Object.FindObjectsByType<Light>(FindObjectsInactive.Exclude, FindObjectsSortMode.None))
+        foreach (Light l in UnityEngine.Object.FindObjectsByType<Light>(FindObjectsInactive.Exclude))
         {
             if (l != null && l.type == LightType.Directional)
             {
@@ -508,7 +545,6 @@ public static class RenderCinematicVideos
             if (coolFill != null) coolFill.intensity = 0.22f;
         }
 
-        // Golden key fill, sculpted warm amber rim light behind Pagdi/shoulder, and warm Takht diya bounce
         UpsertLight("CinemaKeyFill", seatedEyeBase + new Vector3(0.75f, 0.72f, 1.45f),
             new Color(1.0f, 0.90f, 0.76f), 1.35f, 8.0f);
         UpsertLight("CinemaBackRim", seatedEyeBase + new Vector3(-0.78f, 0.42f, -0.75f),
@@ -542,9 +578,10 @@ public static class RenderCinematicVideos
         RavanhattaVRSceneBuilder builder)
     {
         float breathY = Mathf.Sin(t * 1.35f) * 0.004f;
-        float swayYaw = -2.2f + Mathf.Sin(t * 0.48f) * 3.0f;
-        float pitchDown = 19.5f + Mathf.Sin(t * 0.85f) * 1.4f;
-        float roll = Mathf.Sin(t * 0.70f) * 0.8f;
+        float gazeShift = Mathf.Lerp(-4.5f, 1.8f, Mathf.Clamp01(inst.CurrentFinger01));
+        float swayYaw = gazeShift + Mathf.Sin(t * 0.52f) * 2.8f;
+        float pitchDown = 19.5f + Mathf.Sin(t * 0.85f) * 1.6f;
+        float roll = Mathf.Sin(t * 0.70f) * 0.9f;
 
         mainCam.transform.position = seatedEyeBase + new Vector3(Mathf.Sin(t * 0.40f) * 0.007f, breathY, 0f);
         mainCam.transform.rotation = Quaternion.Euler(pitchDown, swayYaw, roll);
@@ -574,7 +611,7 @@ public static class RenderCinematicVideos
 
         Vector3 bridgePos = inst.bridgePoint != null ? inst.bridgePoint.position : inst.transform.position;
         Vector3 nutPos = inst.nutPoint != null ? inst.nutPoint.position : (inst.transform.position + inst.transform.up * 0.35f);
-        Vector3 fingerPos = inst.fingerIndicator != null ? inst.fingerIndicator.position : Vector3.Lerp(nutPos, bridgePos, 0.35f);
+        Vector3 fingerPos = inst.GetFingerboardWorldPos(inst.CurrentFinger01);
         Vector3 neckMid = Vector3.Lerp(nutPos, bridgePos, 0.42f);
         Vector3 bowHandle = bowHandleAnchor != null ? bowHandleAnchor.position : bow.transform.position;
         Vector3 bowCenter = Vector3.Lerp(bridgePos, bowHandle, 0.55f);

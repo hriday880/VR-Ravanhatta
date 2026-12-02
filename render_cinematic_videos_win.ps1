@@ -27,6 +27,7 @@ $ErrorActionPreference = "Stop"
 $PreferredUnityVersion = "6000.6.6f1"
 $RepoRoot = Split-Path -Parent $MyInvocation.MyCommand.Path
 $ProjectDir = Join-Path $RepoRoot "VRRavanhatta"
+$BhopaAudioDir = Join-Path $ProjectDir "Assets\Resources\BhopaRavanhattaAudio"
 $TandavWav = Join-Path $RepoRoot "shiv_tandav_audio.wav"
 $TandavTsv = Join-Path $RepoRoot "shiv_tandav_timeline.tsv"
 $BdayWav = Join-Path $RepoRoot "happy_birthday_audio.wav"
@@ -237,6 +238,9 @@ function Test-UnityLockfile([string]$ProjDir, [switch]$IsDryRun) {
 Write-Header "Photorealistic Multi-Angle Ravanhatta Cinema Renderer"
 
 if (-not (Test-Path $ProjectDir)) { throw "Unity project folder not found: $ProjectDir" }
+if (-not (Test-Path $BhopaAudioDir)) {
+    Write-Host "[WARN] BhopaRavanhattaAudio folder not found at '$BhopaAudioDir' — Unity will fall back to synthesized/legacy strings." -ForegroundColor Yellow
+}
 
 $SongKeys = New-Object System.Collections.Generic.List[string]
 if ($Song -eq "both" -or $Song -eq "shiv_tandav") {
@@ -250,8 +254,14 @@ if ($Song -eq "both" -or $Song -eq "happy_birthday") {
     $SongKeys.Add("happy_birthday")
 }
 
+$ValidReels = @("master", "closeup", "pov", "low_hero", "ots_pov", "crane_sweep")
 $ReelList = @($Reels.Split(",") | ForEach-Object { $_.Trim().ToLowerInvariant() } | Where-Object { -not [string]::IsNullOrWhiteSpace($_) })
 if ($ReelList.Count -eq 0) { $ReelList = @("master", "closeup") }
+foreach ($rl in $ReelList) {
+    if ($ValidReels -notcontains $rl) {
+        throw "Unsupported reel '$rl'. Valid reels: $($ValidReels -join ', ')."
+    }
+}
 
 Show-GpuInfo
 $UnityBin = Find-UnityEditor $UnityPath

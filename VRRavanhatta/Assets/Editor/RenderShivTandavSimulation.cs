@@ -7,6 +7,8 @@ using System.Text;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
+using UnityEngine.Rendering;
+using UnityEngine.Rendering.Universal;
 using VRRavanhatta;
 
 /// <summary>
@@ -166,7 +168,8 @@ public static class RenderShivTandavSimulation
         }
 
         bow.SelectMelody(shivIdx);
-        bow.desktopBowSweepAmplitude = 0.145f;
+        // Tightened to fit within the new 0.04m IK forearm stretch cap in RajasthaniAvatarController
+        bow.desktopBowSweepAmplitude = 0.130f;
         bow.SyncBowBaseToInstrument();
         bow.SetOfflineBareHandSimulation(true);
 
@@ -179,6 +182,8 @@ public static class RenderShivTandavSimulation
         Transform moveRootTr = inst.transform.Find("MoveHandleRoot");
         if (moveRootTr != null) DestroyImmediateIfFound(moveRootTr.gameObject);
 
+        // Disable LearnMode FIRST (SetLearnModeEnabled(false) re-enables SwaraMarkers in updated runtime),
+        // then permanently strip SwaraMarkers / LeftHandFingerGuide / FingerContactRing for clean cinema frames.
         if (learn != null) learn.SetLearnModeEnabled(false);
         foreach (var hw in Resources.FindObjectsOfTypeAll<RavanhattaRhythmHighway>())
         {
@@ -207,10 +212,38 @@ public static class RenderShivTandavSimulation
         ConfigureOfflineCinemaLighting(seatedEyeBase);
 
         Transform swaraMarkers = inst.transform.Find("SwaraMarkers");
-        if (swaraMarkers != null) swaraMarkers.gameObject.SetActive(false);
+        if (swaraMarkers != null) DestroyImmediateIfFound(swaraMarkers.gameObject);
         Transform fingerGuide = inst.transform.Find("LeftHandFingerGuide");
-        if (fingerGuide != null) fingerGuide.gameObject.SetActive(false);
-        if (inst.fingerIndicator != null) inst.fingerIndicator.gameObject.SetActive(false);
+        if (fingerGuide != null) DestroyImmediateIfFound(fingerGuide.gameObject);
+        Transform contactRing = inst.transform.Find("FingerContactRing");
+        if (contactRing != null) DestroyImmediateIfFound(contactRing.gameObject);
+        if (inst.fingerIndicator != null) DestroyImmediateIfFound(inst.fingerIndicator.gameObject);
+
+        // Runtime URP Post-Processing Volume (ACES + subtle Bloom + Color Grading + Vignette)
+        var volumeGo = new GameObject("ShivTandavCinemaVolume");
+        var vol = volumeGo.AddComponent<Volume>();
+        vol.isGlobal = true;
+        vol.priority = 100f;
+        var profile = ScriptableObject.CreateInstance<VolumeProfile>();
+        var tone = profile.Add<Tonemapping>(true);
+        tone.mode.Override(TonemappingMode.ACES);
+        var bloom = profile.Add<Bloom>(true);
+        bloom.threshold.Override(0.92f);
+        bloom.intensity.Override(0.24f);
+        bloom.scatter.Override(0.65f);
+        bloom.tint.Override(new Color(1.0f, 0.90f, 0.76f));
+        var colorAdj = profile.Add<ColorAdjustments>(true);
+        colorAdj.postExposure.Override(0.12f);
+        colorAdj.contrast.Override(12f);
+        colorAdj.saturation.Override(8f);
+        var wb = profile.Add<WhiteBalance>(true);
+        wb.temperature.Override(7f);
+        wb.tint.Override(2f);
+        var vig = profile.Add<Vignette>(true);
+        vig.intensity.Override(0.22f);
+        vig.smoothness.Override(0.40f);
+        vig.rounded.Override(true);
+        vol.sharedProfile = profile;
 
         // Camera 1: First-person VR-POV (keep as Camera.main so avatar aligns to seated player pose)
         Camera povCam = Camera.main;
@@ -219,27 +252,33 @@ public static class RenderShivTandavSimulation
             throw new InvalidOperationException("Main Camera missing.");
         }
         povCam.stereoTargetEye = StereoTargetEyeMask.None;
+        povCam.allowHDR = true;
+        povCam.allowMSAA = true;
         povCam.fieldOfView = 72f;
         povCam.nearClipPlane = 0.04f;
         povCam.farClipPlane = 40f;
         povCam.cullingMask &= ~((1 << RajasthaniAvatarController.ThirdPersonOnlyLayer)
             | (1 << AvatarCameraRecorder.OverlayLayer)
             | (1 << AvatarCameraRecorder.CamRigLayer));
+        ConfigureUrpCameraData(povCam);
 
         // Camera 2: Offscreen 3rd-person "Record Yourself" avatar camera
         GameObject avatarCamGo = new GameObject("ShivTandavAvatarCam");
         Camera avatarCam = avatarCamGo.AddComponent<Camera>();
         avatarCam.enabled = false;
         avatarCam.stereoTargetEye = StereoTargetEyeMask.None;
+        avatarCam.allowHDR = true;
+        avatarCam.allowMSAA = true;
         avatarCam.clearFlags = povCam.clearFlags;
         avatarCam.backgroundColor = povCam.backgroundColor;
         avatarCam.nearClipPlane = 0.08f;
         avatarCam.farClipPlane = 35f;
         avatarCam.cullingMask = ~((1 << AvatarCameraRecorder.OverlayLayer)
             | (1 << AvatarCameraRecorder.CamRigLayer));
+        ConfigureUrpCameraData(avatarCam);
 
         RenderTexture rt = new RenderTexture(width, height, 24, RenderTextureFormat.ARGB32);
-        rt.antiAliasing = 2;
+        rt.antiAliasing = 4;
         rt.Create();
         Texture2D readTex = new Texture2D(width, height, TextureFormat.RGB24, false);
 
@@ -332,6 +371,8 @@ public static class RenderShivTandavSimulation
             UnityEngine.Object.DestroyImmediate(rt);
             UnityEngine.Object.DestroyImmediate(readTex);
             UnityEngine.Object.DestroyImmediate(avatarCamGo);
+            UnityEngine.Object.DestroyImmediate(profile);
+            UnityEngine.Object.DestroyImmediate(volumeGo);
         }
 
         if (renderPov) UnityEngine.Debug.Log($"[ShivTandavRender] Finished POV -> {povMp4}");
@@ -703,6 +744,16 @@ public static class RenderShivTandavSimulation
     {
         GameObject go = GameObject.Find(name);
         if (go != null) go.SetActive(false);
+    }
+
+    private static void ConfigureUrpCameraData(Camera cam)
+    {
+        if (cam == null) return;
+        var urpData = cam.GetComponent<UniversalAdditionalCameraData>();
+        if (urpData == null) urpData = cam.gameObject.AddComponent<UniversalAdditionalCameraData>();
+        urpData.renderPostProcessing = true;
+        urpData.antialiasing = AntialiasingMode.SubpixelMorphologicalAntiAliasing;
+        urpData.antialiasingQuality = AntialiasingQuality.High;
     }
 
     private static void ConfigureOfflineCinemaLighting(Vector3 seatedEyeBase)

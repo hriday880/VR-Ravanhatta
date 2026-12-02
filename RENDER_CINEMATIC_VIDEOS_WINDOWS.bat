@@ -4,6 +4,7 @@ title Ravanhatta Photorealistic Cinema Render (Tandav + Happy Birthday)
 cd /d "%~dp0"
 
 REM === Photorealistic Cinema Settings (1080p @ 30fps NVENC GPU, Multi-Angle Director's Cut + Macro Close-Ups) ===
+REM === Supported REELS: master, closeup, pov, low_hero, ots_pov, crane_sweep (comma-separated, e.g. master,closeup,pov) ===
 set "SONG=both"
 set "REELS=master,closeup"
 set "WIDTH=1920"

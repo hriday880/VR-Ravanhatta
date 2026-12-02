@@ -179,6 +179,7 @@ namespace VRRavanhatta
         private RavanhattaRhythmHighway _rhythmHighway;
         private GajBowController.SongNote[] _stage2NotesCache;
         private GameObject _learnCoachPanelGo;
+        private GameObject _cachedSwaraMarkersGo;
         private int _lastMetronomeBeatIndex = int.MinValue;
         private float _waitVisualCursor;
 
@@ -227,9 +228,23 @@ namespace VRRavanhatta
             LearnModeEnabled = enabled;
             if (_guidesRoot != null) _guidesRoot.gameObject.SetActive(LearnModeEnabled);
             if (_rhythmHighway != null && !LearnModeEnabled) _rhythmHighway.SetVisible(false);
+            if (!LearnModeEnabled) SetSwaraMarkersVisible(true);
             if (_learnCoachPanelGo == null) _learnCoachPanelGo = GameObject.Find("LearnCoachPanel");
             if (_learnCoachPanelGo != null) _learnCoachPanelGo.SetActive(LearnModeEnabled);
             CoachFeedbackLabel = LearnModeEnabled ? "Learn Guides Active" : "Free Play (Guides Hidden)";
+        }
+
+        private void SetSwaraMarkersVisible(bool visible)
+        {
+            if (_cachedSwaraMarkersGo == null && instrument != null)
+            {
+                Transform sm = instrument.transform.Find("SwaraMarkers");
+                if (sm != null) _cachedSwaraMarkersGo = sm.gameObject;
+            }
+            if (_cachedSwaraMarkersGo != null && _cachedSwaraMarkersGo.activeSelf != visible)
+            {
+                _cachedSwaraMarkersGo.SetActive(visible);
+            }
         }
 
         public void SetStage(LearnStage stage)
@@ -627,8 +642,6 @@ namespace VRRavanhatta
             if (curBeat != _lastMetronomeBeatIndex)
             {
                 _lastMetronomeBeatIndex = curBeat;
-                bool downbeat = ((curBeat % safeBpb) + safeBpb) % safeBpb == 0;
-                instrument.TriggerFingerTapTick(downbeat ? 0.16f : 0.08f);
             }
         }
 
@@ -1928,6 +1941,7 @@ namespace VRRavanhatta
             float bowSpeed,
             bool highwayVisible = false)
         {
+            SetSwaraMarkersVisible(!highwayVisible);
             if (_guidesRoot == null || instrument == null) return;
 
             Vector3 targetWorld = instrument.GetFingerboardWorldPos(targetF01);

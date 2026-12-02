@@ -36,8 +36,8 @@ namespace VRRavanhatta
         [Header("Audio Calibration")]
         public bool useViolinSound = true;
         [Range(0f, 1f)] public float masterVolume = 0.9f;
-        [Range(0f, 1f)] public float droneLevel = 0.28f;
-        [Range(0f, 1f)] public float tarabLevel = 0.24f;
+        [Range(0f, 1f)] public float droneLevel = 0.24f;
+        [Range(0f, 1f)] public float tarabLevel = 0.28f;
 
         public static readonly Vector3 DefaultShoulderLocalOffset = new Vector3(-0.08f, -0.35f, 0.38f);
 
@@ -85,8 +85,8 @@ namespace VRRavanhatta
         public float CurrentCentsDeviation { get; private set; }
         public float FingerAndolanCents { get; private set; }
         public string ActiveLeftFingerName { get; private set; } = "Index";
-        public string ActiveSampleClipName { get; private set; } = "Violin_Fsharp3_Ga_184Hz";
-        public string SoundBankModeLabel => useViolinSound ? "Violin Strings" : "Ravanahatha Raw";
+        public string ActiveSampleClipName { get; private set; } = "Bhopa_Fs3_Ga_184Hz";
+        public string SoundBankModeLabel => useViolinSound ? "Bhopa Ravanhatta" : "Ravanahatha Raw";
         public float ActiveSampleBaseHz => _baajClipBaseHz;
         public int LoadedSampleCount => _sampleBank.Count;
         public float CurrentBowSpeed { get; private set; }
@@ -718,14 +718,12 @@ namespace VRRavanhatta
             if (shoulderMode)
             {
                 // Brace Katori coconut cavity close at natural chest reach with Dandi comfortably upright-diagonal
-                float breath = Mathf.Sin(simTimeSec * 1.35f) * 0.0012f;
-                Vector3 shoulderAnchor = viewerEyePos + viewerYawRot * (shoulderLocalOffset + new Vector3(0f, breath, 0f));
+                Vector3 shoulderAnchor = viewerEyePos + viewerYawRot * shoulderLocalOffset;
                 Vector3 neckDir = (viewerYawRot * new Vector3(-0.50f, 0.84f, 0.20f)).normalized;
                 Vector3 desiredLook = (viewerYawRot * new Vector3(0.28f, 0.24f, -0.93f)).normalized;
                 Vector3 faceDir = Vector3.ProjectOnPlane(desiredLook, neckDir).normalized;
                 Quaternion baseHoldRot = Quaternion.LookRotation(faceDir, neckDir);
-                RavanhattaPhysicsSolver.ResolveInstrumentPosition(shoulderAnchor, viewerEyePos, viewerYawRot, out Vector3 safeAnchor);
-                transform.position = safeAnchor;
+                transform.position = shoulderAnchor;
                 transform.rotation = baseHoldRot * Quaternion.Euler(CustomRotationEulerOffset + GyroscopeEulerOffset + WristGyroEulerOffset);
             }
             else
@@ -1279,8 +1277,8 @@ namespace VRRavanhatta
             _baajSource = CreateChildAudioSource("Baaj_MelodyAudio", true, 0.85f);
             _baajFilter = _baajSource.gameObject.GetComponent<AudioLowPassFilter>();
             if (_baajFilter == null) _baajFilter = _baajSource.gameObject.AddComponent<AudioLowPassFilter>();
-            _baajFilter.cutoffFrequency = 2600f;
-            _baajFilter.lowpassResonanceQ = 1.4f;
+            _baajFilter.cutoffFrequency = 3200f;
+            _baajFilter.lowpassResonanceQ = 1.05f;
 
             _droneSource = CreateChildAudioSource("Joda_DroneAudio", true, 0.4f);
             _tarabSource = CreateChildAudioSource("Tarab_SympatheticAudio", true, 0.35f);
@@ -1305,13 +1303,13 @@ namespace VRRavanhatta
             for (int i = 0; i < samples; i++)
             {
                 float white = (float)(rng.NextDouble() * 2.0 - 1.0);
-                // Band-shaped rosined horsehair micro-grain (~1.4-2.8 kHz stick-slip breath)
-                lp = Mathf.Lerp(lp, white, 0.24f);
-                float bp = lp - prev * 0.78f;
+                // Soft organic rosined horsehair micro-grain matched to Option 1 Bhopa timbre
+                lp = Mathf.Lerp(lp, white, 0.17f);
+                float bp = lp - prev * 0.84f;
                 prev = lp;
                 float t = (float)i / samples;
                 float fade = Mathf.Min(1f, t * 25f) * Mathf.Min(1f, (1f - t) * 25f);
-                data[i] = bp * fade * 0.28f;
+                data[i] = bp * fade * 0.20f;
             }
             var clip = AudioClip.Create("RosinBowFriction", samples, 1, sampleRate, false);
             clip.SetData(data, 0);
@@ -1371,11 +1369,13 @@ namespace VRRavanhatta
 
             BuildMultiSampleBank();
 
-            string mandraPath = useViolinSound ? "ViolinAudio/Violin_D3_Sa_147Hz" : "RavanhattaAudio/Sa_Mandra_147Hz";
-            string madhyaPath = useViolinSound ? "ViolinAudio/Violin_D4_Sa_294Hz" : "RavanhattaAudio/Sa_Madhya_294Hz";
+            string mandraPath = useViolinSound ? "BhopaRavanhattaAudio/Bhopa_Drone_SaPa_147Hz" : "RavanhattaAudio/Sa_Mandra_147Hz";
+            string madhyaPath = useViolinSound ? "BhopaRavanhattaAudio/Bhopa_Tarab_Shimmer_294Hz" : "RavanhattaAudio/Sa_Madhya_294Hz";
 
             AudioClip mandraSaRaw = Resources.Load<AudioClip>(mandraPath);
+            if (useViolinSound && mandraSaRaw == null) mandraSaRaw = Resources.Load<AudioClip>("BhopaRavanhattaAudio/Bhopa_D3_Sa_147Hz");
             AudioClip madhyaSaRaw = Resources.Load<AudioClip>(madhyaPath);
+            if (useViolinSound && madhyaSaRaw == null) madhyaSaRaw = Resources.Load<AudioClip>("BhopaRavanhattaAudio/Bhopa_D4_Sa_294Hz");
 
             _activeSampleIndex = -1;
             _baajSource.clip = null;
@@ -1386,14 +1386,14 @@ namespace VRRavanhatta
                 _baajSource.Play();
             }
 
-            AudioClip droneLoop = BuildSeamlessLoopClip(mandraSaRaw, 147.12f, useViolinSound ? "ViolinDrone_147Hz" : "DroneLoop_147Hz");
+            AudioClip droneLoop = BuildSeamlessLoopClip(mandraSaRaw, 147.12f, useViolinSound ? "BhopaDrone_147Hz" : "DroneLoop_147Hz");
             _droneSource.clip = droneLoop;
             _droneSource.volume = 0f;
             _droneSource.Play();
 
             AudioClip tarabSourceRaw = madhyaSaRaw;
             if (tarabSourceRaw == null) tarabSourceRaw = mandraSaRaw;
-            AudioClip tarabLoop = BuildSeamlessLoopClip(tarabSourceRaw, 294.24f, useViolinSound ? "ViolinTarab_294Hz" : "TarabLoop_294Hz");
+            AudioClip tarabLoop = BuildSeamlessLoopClip(tarabSourceRaw, 294.24f, useViolinSound ? "BhopaTarab_294Hz" : "TarabLoop_294Hz");
             _tarabSource.clip = tarabLoop;
             _tarabSource.volume = 0f;
             _tarabSource.Play();
@@ -1404,15 +1404,19 @@ namespace VRRavanhatta
             _sampleBank.Clear();
             if (useViolinSound)
             {
-                AddSampleEntry("Violin_G2_98Hz",       "ViolinAudio/Violin_G2_98Hz",       97.92f);
-                AddSampleEntry("Violin_A2_110Hz",      "ViolinAudio/Violin_A2_110Hz",     110.14f);
-                AddSampleEntry("Violin_C3_131Hz",      "ViolinAudio/Violin_C3_131Hz",     131.08f);
-                AddSampleEntry("Violin_D3_Sa_147Hz",   "ViolinAudio/Violin_D3_Sa_147Hz",  147.12f);
-                AddSampleEntry("Violin_E3_Re_165Hz",   "ViolinAudio/Violin_E3_Re_165Hz",  165.34f);
-                AddSampleEntry("Violin_F3_ga_177Hz",   "ViolinAudio/Violin_F3_ga_177Hz",  176.54f);
-                AddSampleEntry("Violin_Fsharp3_Ga_184Hz", "ViolinAudio/Violin_Fsharp3_Ga_184Hz", 183.90f);
-                AddSampleEntry("Violin_A3_Pa_220Hz",   "ViolinAudio/Violin_A3_Pa_220Hz",  220.68f);
-                AddSampleEntry("Violin_D4_Sa_294Hz",   "ViolinAudio/Violin_D4_Sa_294Hz",  294.24f);
+                AddSampleEntry("Bhopa_G2_98Hz",       "BhopaRavanhattaAudio/Bhopa_G2_98Hz",       97.92f);
+                AddSampleEntry("Bhopa_A2_110Hz",      "BhopaRavanhattaAudio/Bhopa_A2_110Hz",     110.14f);
+                AddSampleEntry("Bhopa_C3_131Hz",      "BhopaRavanhattaAudio/Bhopa_C3_131Hz",     131.08f);
+                AddSampleEntry("Bhopa_D3_Sa_147Hz",   "BhopaRavanhattaAudio/Bhopa_D3_Sa_147Hz",  147.12f);
+                AddSampleEntry("Bhopa_E3_Re_165Hz",   "BhopaRavanhattaAudio/Bhopa_E3_Re_165Hz",  165.34f);
+                AddSampleEntry("Bhopa_F3_ga_177Hz",   "BhopaRavanhattaAudio/Bhopa_F3_ga_177Hz",  176.54f);
+                AddSampleEntry("Bhopa_Fs3_Ga_184Hz",  "BhopaRavanhattaAudio/Bhopa_Fs3_Ga_184Hz", 183.90f);
+                AddSampleEntry("Bhopa_G3_Ma_196Hz",   "BhopaRavanhattaAudio/Bhopa_G3_Ma_196Hz",  196.16f);
+                AddSampleEntry("Bhopa_A3_Pa_220Hz",   "BhopaRavanhattaAudio/Bhopa_A3_Pa_220Hz",  220.68f);
+                AddSampleEntry("Bhopa_Bb3_DhaK_234Hz","BhopaRavanhattaAudio/Bhopa_Bb3_DhaK_234Hz",233.80f);
+                AddSampleEntry("Bhopa_Cs4_Ni_277Hz",  "BhopaRavanhattaAudio/Bhopa_Cs4_Ni_277Hz", 277.18f);
+                AddSampleEntry("Bhopa_D4_Sa_294Hz",   "BhopaRavanhattaAudio/Bhopa_D4_Sa_294Hz",  294.24f);
+                AddSampleEntry("Bhopa_F4_GaK_349Hz",  "BhopaRavanhattaAudio/Bhopa_F4_GaK_349Hz", 349.23f);
             }
             else
             {
@@ -1513,8 +1517,14 @@ namespace VRRavanhatta
         private static AudioClip BuildSeamlessLoopClip(AudioClip source, float fallbackHz, string clipName)
         {
             const int sampleRate = 44100;
-            if (source != null && source.samples > sampleRate / 4)
+            if (source != null)
             {
+                if (source.loadState != AudioDataLoadState.Loaded)
+                {
+                    source.LoadAudioData();
+                }
+                if (source.samples > sampleRate / 4)
+                {
                 try
                 {
                     int ch = source.channels;
@@ -1527,6 +1537,21 @@ namespace VRRavanhatta
                         for (int i = 0; i < monoLen; i++)
                         {
                             mono[i] = raw[i * ch];
+                        }
+
+                        if (!string.IsNullOrEmpty(clipName) && (clipName.StartsWith("BaajLoop_Bhopa_") || clipName.StartsWith("Bhopa")))
+                        {
+                            float bhPeak = 0.001f;
+                            for (int i = 0; i < monoLen; i++)
+                            {
+                                float a = Mathf.Abs(mono[i]);
+                                if (a > bhPeak) bhPeak = a;
+                            }
+                            float bhNorm = 0.76f / bhPeak;
+                            for (int i = 0; i < monoLen; i++) mono[i] *= bhNorm;
+                            var bhopaClip = AudioClip.Create(clipName, monoLen, 1, source.frequency, false);
+                            bhopaClip.SetData(mono, 0);
+                            return bhopaClip;
                         }
 
                         int start = Mathf.Clamp((int)(monoLen * 0.20f), 0, monoLen - 1);
@@ -1563,6 +1588,7 @@ namespace VRRavanhatta
                 catch
                 {
                     // Fall through to synthesized bowed-string fallback
+                }
                 }
             }
 
@@ -1795,22 +1821,13 @@ namespace VRRavanhatta
                 {
                     if (!_hasSeatedAnchor)
                     {
-                        if (_seatedAnchorWaitFrames++ >= 3 || cam.transform.localPosition.sqrMagnitude > 0.0001f)
+                        if ((_seatedAnchorWaitFrames >= 8 && cam.transform.localPosition.sqrMagnitude > 0.0001f) || _seatedAnchorWaitFrames >= 14)
                         {
                             RecenterSeatedAnchor(cam.transform.position, Quaternion.Euler(0f, cam.transform.eulerAngles.y, 0f));
                         }
+                        _seatedAnchorWaitFrames++;
                     }
-                    else
-                    {
-                        _seatedAnchorEye.y = Mathf.Lerp(_seatedAnchorEye.y, cam.transform.position.y, Mathf.Clamp01(Time.deltaTime * 8f));
-                        Vector3 horizDelta = cam.transform.position - _seatedAnchorEye;
-                        horizDelta.y = 0f;
-                        if (horizDelta.magnitude > 0.85f)
-                        {
-                            RecenterSeatedAnchor(cam.transform.position, Quaternion.Euler(0f, cam.transform.eulerAngles.y, 0f));
-                        }
-                    }
-                    ApplyPoseForHoldMode(true, SeatedAnchorEye, SeatedAnchorYaw, Time.time);
+                    ApplyPoseForHoldMode(true, SeatedAnchorEye, SeatedAnchorYaw, 0f);
                 }
                 else
                 {
@@ -1862,7 +1879,7 @@ namespace VRRavanhatta
 
                 if (_baajFilter != null)
                 {
-                    _baajFilter.cutoffFrequency = Mathf.Lerp(950f, 6800f, Mathf.Clamp01(_bowEnvelope * 0.8f + CurrentBowPressure * 0.3f));
+                    _baajFilter.cutoffFrequency = Mathf.Lerp(1150f, 4400f, Mathf.Clamp01(_bowEnvelope * 0.8f + CurrentBowPressure * 0.3f));
                 }
             }
 
@@ -1882,7 +1899,7 @@ namespace VRRavanhatta
             {
                 float speedNorm = Mathf.Clamp01(CurrentBowSpeed * 1.15f);
                 _rosinSource.pitch = Mathf.Lerp(0.84f, 1.24f, speedNorm);
-                _rosinSource.volume = _bowEnvelope * speedNorm * Mathf.Lerp(0.35f, 1.0f, CurrentBowPressure) * 0.11f * masterVolume;
+                _rosinSource.volume = _bowEnvelope * speedNorm * Mathf.Lerp(0.35f, 1.0f, CurrentBowPressure) * 0.065f * masterVolume;
             }
         }
 

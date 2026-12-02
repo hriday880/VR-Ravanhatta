@@ -1605,12 +1605,13 @@ namespace VRRavanhatta
         public RavanhattaInstrument instrument;
         public GajBowController bowController;
 
+        public static bool IsFloorOriginActive { get; private set; }
+        public static float LastRawHmdY { get; private set; }
+
         private bool _floorRequested;
         private bool _hasCenteredOnce;
-        private bool _centeredWithFloorHeight;
         private bool _pendingRecenter = true;
         private int _trackedFramesSinceStart;
-        private float _offStageTimer;
         private Vector3 _lastRawHmdPos;
         private Quaternion _lastRawHmdRot = Quaternion.identity;
         private bool _hasRawHmdPose;
@@ -1654,7 +1655,6 @@ namespace VRRavanhatta
         {
             _pendingRecenter = true;
             _trackedFramesSinceStart = 0;
-            _offStageTimer = 0f;
         }
 
         public void RecenterToStageNow()
@@ -1683,26 +1683,6 @@ namespace VRRavanhatta
         private void Update()
         {
             SyncHeadPose();
-
-            if (_hasCenteredOnce && _hasRawHmdPose)
-            {
-                Vector3 stageEye = RavanhattaVRSceneBuilder.DefaultStageSeatedEye;
-                Vector3 worldDelta = transform.position - stageEye;
-                float horizDist = new Vector2(worldDelta.x, worldDelta.z).magnitude;
-                if (horizDist > 0.90f)
-                {
-                    _offStageTimer += Time.deltaTime;
-                    if (_offStageTimer >= 0.85f)
-                    {
-                        ApplyStageRecenter(_lastRawHmdPos, _lastRawHmdRot);
-                        _offStageTimer = 0f;
-                    }
-                }
-                else
-                {
-                    _offStageTimer = 0f;
-                }
-            }
         }
 
         private void ApplyStageRecenter(Vector3 rawHmdPos, Quaternion rawHmdRot)
@@ -1720,9 +1700,7 @@ namespace VRRavanhatta
                 RavanhattaVRSceneBuilder.DefaultStageSeatedEye.z - rotatedHmd.z
             );
             _hasCenteredOnce = true;
-            _centeredWithFloorHeight = hasFloorHeight;
             _pendingRecenter = false;
-            _offStageTimer = 0f;
 
             if (transform.parent != null)
             {
@@ -1759,7 +1737,6 @@ namespace VRRavanhatta
 
             if (!_floorRequested)
             {
-                _floorRequested = true;
                 _inputSubsystems.Clear();
                 SubsystemManager.GetSubsystems(_inputSubsystems);
                 for (int i = 0; i < _inputSubsystems.Count; i++)
@@ -1767,12 +1744,17 @@ namespace VRRavanhatta
                     XRInputSubsystem sub = _inputSubsystems[i];
                     if (sub != null && sub.running)
                     {
-                        sub.TrySetTrackingOriginMode(TrackingOriginModeFlags.Floor);
+                        _floorRequested = true;
                         if (!_subscribedSubsystems.Contains(sub))
                         {
                             sub.trackingOriginUpdated += OnTrackingOriginUpdated;
                             _subscribedSubsystems.Add(sub);
                         }
+                        if (sub.GetTrackingOriginMode() != TrackingOriginModeFlags.Floor)
+                        {
+                            sub.TrySetTrackingOriginMode(TrackingOriginModeFlags.Floor);
+                        }
+                        IsFloorOriginActive = sub.GetTrackingOriginMode() == TrackingOriginModeFlags.Floor;
                     }
                 }
             }
@@ -1811,15 +1793,16 @@ namespace VRRavanhatta
             _lastRawHmdRot = hmdRot;
             _hasRawHmdPose = true;
             _trackedFramesSinceStart++;
+            LastRawHmdY = hmdPos.y;
 
             if ((_pendingRecenter || !_hasCenteredOnce) && (hmdPos.sqrMagnitude > 0.00001f || _trackedFramesSinceStart >= 5))
             {
                 ApplyStageRecenter(hmdPos, hmdRot);
                 return;
             }
-            if (_trackedFramesSinceStart == 8 || (!_centeredWithFloorHeight && hmdPos.y >= 0.45f))
+            if (_trackedFramesSinceStart == 8)
             {
-                // Re-anchor once Quest Floor tracking origin height finishes settling
+                // Re-anchor once Quest tracking origin height finishes settling
                 ApplyStageRecenter(hmdPos, hmdRot);
                 return;
             }

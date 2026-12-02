@@ -76,6 +76,7 @@ namespace VRRavanhatta
         public Vector3 RightForearmWorldPos => _forearmR != null ? _forearmR.position : Vector3.zero;
         public bool HasLeftForearm => _forearmL != null;
         public bool HasRightForearm => _forearmR != null;
+        public string PostureLabel { get; private set; } = "Chair Sit";
 
         private static Texture2D _sharedCottonWeaveTex;
 
@@ -384,12 +385,11 @@ namespace VRRavanhatta
                 for (int i = 0; i < smrs.Length; i++)
                 {
                     SkinnedMeshRenderer smr = smrs[i];
-                    if (smr == null || smr.gameObject.name == "FirstPersonHiddenHeadSkin") continue;
+                    if (smr == null || smr.gameObject.name.EndsWith("_HiddenHeadSplit")) continue;
                     if (ContainsHeadOrNeckBone(smr) && smr.sharedMesh != null && smr.sharedMesh.isReadable)
                     {
                         SplitHeadSkinnedMesh(smr);
                         _usingSplitHeadMesh = true;
-                        break;
                     }
                 }
             }
@@ -411,7 +411,10 @@ namespace VRRavanhatta
                     _fingerRingRenderers.Add(r);
                 }
 
-                bool isHeadPart = lower.Contains("pagdi")
+                if (r.gameObject.name.EndsWith("_BodySplit")) continue;
+                bool isHiddenSplit = r.gameObject.name.EndsWith("_HiddenHeadSplit");
+                bool isHeadPart = isHiddenSplit
+                    || lower.Contains("pagdi")
                     || lower.Contains("mooch")
                     || lower.Contains("polysurface")
                     || lower.Contains("eyegeo")
@@ -483,7 +486,8 @@ namespace VRRavanhatta
         private void SplitHeadSkinnedMesh(SkinnedMeshRenderer smr)
         {
             if (smr == null || smr.sharedMesh == null) return;
-            if (smr.transform.parent != null && smr.transform.parent.Find("FirstPersonHiddenHeadSkin") != null)
+            string splitObjName = smr.gameObject.name + "_HiddenHeadSplit";
+            if (smr.transform.parent != null && smr.transform.parent.Find(splitObjName) != null)
             {
                 return;
             }
@@ -510,7 +514,7 @@ namespace VRRavanhatta
                 if (w.boneIndex1 >= 0 && w.boneIndex1 < isHeadBone.Length && isHeadBone[w.boneIndex1]) hw += w.weight1;
                 if (w.boneIndex2 >= 0 && w.boneIndex2 < isHeadBone.Length && isHeadBone[w.boneIndex2]) hw += w.weight2;
                 if (w.boneIndex3 >= 0 && w.boneIndex3 < isHeadBone.Length && isHeadBone[w.boneIndex3]) hw += w.weight3;
-                isHeadVert[v] = hw >= 0.25f;
+                isHeadVert[v] = hw >= 0.05f;
             }
 
             Mesh bodyMesh = Instantiate(srcMesh);
@@ -520,6 +524,7 @@ namespace VRRavanhatta
 
             var bodyTris = new List<int>(2048);
             var headTris = new List<int>(1024);
+            bool anyHeadTri = false;
             for (int s = 0; s < srcMesh.subMeshCount; s++)
             {
                 int[] tris = srcMesh.GetTriangles(s);
@@ -535,6 +540,7 @@ namespace VRRavanhatta
                         headTris.Add(i0);
                         headTris.Add(i1);
                         headTris.Add(i2);
+                        anyHeadTri = true;
                     }
                     else
                     {
@@ -546,12 +552,26 @@ namespace VRRavanhatta
                 bodyMesh.SetTriangles(bodyTris, s);
                 headMesh.SetTriangles(headTris, s);
             }
+            if (!anyHeadTri)
+            {
+                if (Application.isPlaying)
+                {
+                    Destroy(bodyMesh);
+                    Destroy(headMesh);
+                }
+                else
+                {
+                    DestroyImmediate(bodyMesh);
+                    DestroyImmediate(headMesh);
+                }
+                return;
+            }
             bodyMesh.RecalculateBounds();
             headMesh.RecalculateBounds();
 
             smr.sharedMesh = bodyMesh;
 
-            var headGo = new GameObject("FirstPersonHiddenHeadSkin");
+            var headGo = new GameObject(splitObjName);
             headGo.layer = ThirdPersonOnlyLayer;
             headGo.transform.SetParent(smr.transform.parent, false);
             headGo.transform.localPosition = smr.transform.localPosition;
@@ -570,7 +590,7 @@ namespace VRRavanhatta
         private void ConfigureFirstPersonMainCameraMask()
         {
             Camera cam = Camera.main;
-            if (cam != null && cam != _lastMaskedMainCam)
+            if (cam != null && (cam != _lastMaskedMainCam || (cam.cullingMask & (1 << ThirdPersonOnlyLayer)) != 0))
             {
                 cam.cullingMask &= ~(1 << ThirdPersonOnlyLayer);
                 _lastMaskedMainCam = cam;
@@ -718,15 +738,18 @@ namespace VRRavanhatta
             float eyeAboveStage = Mathf.Clamp(liveEyePos.y - RavanhattaVRSceneBuilder.StageFloorY, 0.68f, 1.98f);
             float targetStand = forceFloorCrossLeggedSit
                 ? 0f
-                : Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(1.14f, 1.40f, eyeAboveStage));
+                : Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(1.22f, 1.38f, eyeAboveStage));
             _standBlend01 = (!_hasPostureInit || forceFloorCrossLeggedSit)
                 ? targetStand
-                : Mathf.MoveTowards(_standBlend01, targetStand, dt * 4.5f);
+                : Mathf.MoveTowards(_standBlend01, targetStand, dt * 5.0f);
             _hasPostureInit = true;
 
             float chairVsFloor = forceFloorCrossLeggedSit
                 ? 0f
-                : Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.86f, 1.12f, eyeAboveStage));
+                : Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.84f, 1.05f, eyeAboveStage));
+            PostureLabel = _standBlend01 >= 0.60f
+                ? "Standing"
+                : (chairVsFloor >= 0.50f ? "Chair Sit" : "Floor Sit");
             float standScale = Mathf.Clamp(eyeAboveStage / Mathf.Max(1.30f, _headAboveRoot), 0.85f, 1.16f);
             float activeScale = Mathf.Lerp(1.0f, standScale, _standBlend01);
             transform.localScale = Vector3.one * activeScale;
@@ -1015,7 +1038,7 @@ namespace VRRavanhatta
             float desiredLowerDist = toWrist.magnitude;
             if (desiredLowerDist > curLowerDist + 0.002f && curLowerDist > 1e-4f)
             {
-                float clampedDistFinal = Mathf.Min(desiredLowerDist, curLowerDist + 0.14f);
+                float clampedDistFinal = Mathf.Min(desiredLowerDist, curLowerDist + 0.04f);
                 endBone.position = lowerBone.position + (toWrist / desiredLowerDist) * clampedDistFinal;
             }
         }
