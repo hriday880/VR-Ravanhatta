@@ -793,7 +793,7 @@ namespace VRRavanhatta
             bool hasLeft = bowController != null && bowController.HasTrackedLeftWrist;
             bool hasRight = bowController != null && bowController.HasTrackedRightWrist;
 
-            float reachCap = forceFloorCrossLeggedSit ? 0.12f : 0.04f;
+            float reachCap = forceFloorCrossLeggedSit ? 0.25f : 0.04f;
             if (hasLeft && _upperArmL != null)
             {
                 Vector3 torsoCenter = _chest != null ? _chest.position : (transform.position + Vector3.up * (1.22f * activeScale));
