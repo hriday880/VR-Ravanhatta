@@ -175,7 +175,19 @@ function Find-Or-Install-Ffmpeg([string]$Explicit, [switch]$IsDryRun) {
 
     [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
     $url = "https://www.gyan.dev/ffmpeg/builds/ffmpeg-release-essentials.zip"
-    Invoke-WebRequest -Uri $url -OutFile $zipPath -UseBasicParsing
+    $curlCmd = Get-Command curl.exe -ErrorAction SilentlyContinue
+    if ($null -ne $curlCmd) {
+        & $curlCmd.Source -L --fail --progress-bar -o $zipPath $url
+        if ($LASTEXITCODE -ne 0) { throw "curl.exe failed to download ffmpeg (exit $LASTEXITCODE)." }
+    } else {
+        $prevProg = $ProgressPreference
+        $ProgressPreference = 'SilentlyContinue'
+        try {
+            Invoke-WebRequest -Uri $url -OutFile $zipPath -UseBasicParsing
+        } finally {
+            $ProgressPreference = $prevProg
+        }
+    }
 
     if (Test-Path $extractTmp) { Remove-Item -Recurse -Force $extractTmp }
     Expand-Archive -Path $zipPath -DestinationPath $extractTmp -Force
