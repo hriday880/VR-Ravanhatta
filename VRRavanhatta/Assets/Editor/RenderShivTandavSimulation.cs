@@ -138,7 +138,7 @@ public static class RenderShivTandavSimulation
         if (playerAv != null) playerAv.forceFloorCrossLeggedSit = true;
 
         inst.EnsureInitializedForRender();
-        inst.shoulderLocalOffset = new Vector3(-0.07f, -0.26f, 0.21f);
+        inst.shoulderLocalOffset = new Vector3(-0.09f, -0.41f, 0.24f);
         inst.SetShoulderRestMode(true);
         inst.RecenterSeatedAnchor(seatedEyeBase, Quaternion.identity);
         inst.ApplyPoseForHoldMode(true, seatedEyeBase, Quaternion.identity, 0f);
@@ -307,7 +307,7 @@ public static class RenderShivTandavSimulation
                 // Natural seated musical breathing & gentle gaze across Ravanhatta neck, bow bridge, and hands
                 float breathY = Mathf.Sin(t * 1.35f) * 0.004f;
                 float swayYaw = -2.5f + Mathf.Sin(t * 0.45f) * 3.2f;
-                float pitchDown = 20.5f + Mathf.Sin(t * 0.85f) * 1.4f;
+                float pitchDown = 26.0f + Mathf.Sin(t * 0.85f) * 1.4f;
                 float roll = Mathf.Sin(t * 0.70f) * 0.8f;
 
                 Vector3 eyePos = seatedEyeBase + new Vector3(Mathf.Sin(t * 0.40f) * 0.007f, breathY, 0f);
@@ -317,8 +317,11 @@ public static class RenderShivTandavSimulation
                 inst.ApplyPoseForHoldMode(true, seatedEyeBase + new Vector3(0f, breathY * 0.5f, 0f), Quaternion.identity, t);
                 if (f == 0)
                 {
-                    bow.EvaluateSongAtTime(t, out _);
-                    if (playerAv != null) playerAv.EvaluatePoseAtTime(t);
+                    for (int warm = 0; warm < 2; warm++)
+                    {
+                        bow.EvaluateSongAtTime(t, out _);
+                        if (playerAv != null) playerAv.EvaluatePoseAtTime(t);
+                    }
                 }
                 bow.EvaluateSongAtTime(t, out _);
 

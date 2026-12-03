@@ -12,7 +12,8 @@ namespace VRRavanhatta
         private const int RingSides = 12;
         private const int ForearmPointIdx = 24;
         private const int PalmMidPointIdx = 25;
-        private const int PointCount = 26;
+        private const int WristSocketPointIdx = 26;
+        private const int PointCount = 27;
 
         private sealed class Tube
         {
@@ -68,10 +69,10 @@ namespace VRRavanhatta
             AddTube(new[] { 0, PalmMidPointIdx, 9 },
                 new[] { 0.0158f, 0.0200f, 0.0112f },
                 new[] { 0.62f, 0.60f, 0.80f });
-            // Wrist cuff
-            AddTube(new[] { ForearmPointIdx, 0 },
-                new[] { 0.0225f, 0.0175f },
-                new[] { 0.80f, 0.80f });
+            // Continuous 3-point wrist-through-bangle sleeve bridge
+            AddTube(new[] { ForearmPointIdx, WristSocketPointIdx, 0 },
+                new[] { 0.0235f, 0.0200f, 0.0170f },
+                new[] { 0.85f, 0.85f, 0.80f });
 
             int vertCount = 0;
             var tris = new List<int>(4096);
@@ -166,26 +167,29 @@ namespace VRRavanhatta
             Vector3 handDir = (mcpAvg - wrist).normalized;
             if (wristSocketWorldPos.HasValue && elbowWorldPos.HasValue)
             {
-                Vector3 fromSocketToElbow = elbowWorldPos.Value - wristSocketWorldPos.Value;
+                Vector3 socketPos = wristSocketWorldPos.Value;
+                Vector3 socketDelta = socketPos - wrist;
+                if (socketDelta.magnitude > 0.16f)
+                {
+                    socketPos = wrist + socketDelta.normalized * 0.16f;
+                }
+                Vector3 fromSocketToElbow = elbowWorldPos.Value - socketPos;
                 Vector3 sleeveDir = fromSocketToElbow.sqrMagnitude > 0.0004f
                     ? fromSocketToElbow.normalized
                     : ((elbowWorldPos.Value - wrist).sqrMagnitude > 0.0004f ? (elbowWorldPos.Value - wrist).normalized : -handDir);
-                Vector3 tuckedAnchor = wristSocketWorldPos.Value + sleeveDir * (0.075f * scale);
-                Vector3 delta = tuckedAnchor - wrist;
-                if (delta.magnitude > 0.22f)
-                {
-                    tuckedAnchor = wrist + delta.normalized * 0.22f;
-                }
-                _points[ForearmPointIdx] = tuckedAnchor;
+                _points[WristSocketPointIdx] = socketPos;
+                _points[ForearmPointIdx] = socketPos + sleeveDir * (0.075f * scale);
             }
             else if (elbowWorldPos.HasValue && (elbowWorldPos.Value - wrist).sqrMagnitude > 0.0004f)
             {
                 Vector3 toElbow = (elbowWorldPos.Value - wrist).normalized;
-                _points[ForearmPointIdx] = wrist + toElbow * (0.075f * scale);
+                _points[WristSocketPointIdx] = wrist + toElbow * (0.032f * scale);
+                _points[ForearmPointIdx] = wrist + toElbow * (0.085f * scale);
             }
             else
             {
-                _points[ForearmPointIdx] = wrist - handDir * (0.085f * scale);
+                _points[WristSocketPointIdx] = wrist - handDir * (0.035f * scale);
+                _points[ForearmPointIdx] = wrist - handDir * (0.090f * scale);
             }
             _points[PalmMidPointIdx] = Vector3.Lerp(wrist, mcpAvg, 0.55f);
 

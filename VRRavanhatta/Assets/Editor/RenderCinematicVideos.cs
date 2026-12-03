@@ -259,7 +259,7 @@ public static class RenderCinematicVideos
         if (playerAv != null) playerAv.forceFloorCrossLeggedSit = true;
 
         inst.EnsureInitializedForRender();
-        inst.shoulderLocalOffset = new Vector3(-0.07f, -0.26f, 0.21f);
+        inst.shoulderLocalOffset = new Vector3(-0.09f, -0.41f, 0.24f);
         inst.SetShoulderRestMode(true);
         inst.RecenterSeatedAnchor(seatedEyeBase, Quaternion.identity);
         inst.ApplyPoseForHoldMode(true, seatedEyeBase, Quaternion.identity, 0f);
@@ -580,7 +580,7 @@ public static class RenderCinematicVideos
         float breathY = Mathf.Sin(t * 1.35f) * 0.004f;
         float gazeShift = Mathf.Lerp(-4.5f, 1.8f, Mathf.Clamp01(inst.CurrentFinger01));
         float swayYaw = gazeShift + Mathf.Sin(t * 0.52f) * 2.8f;
-        float pitchDown = 19.5f + Mathf.Sin(t * 0.85f) * 1.6f;
+        float pitchDown = 25.0f + Mathf.Sin(t * 0.85f) * 1.6f;
         float roll = Mathf.Sin(t * 0.70f) * 0.9f;
 
         mainCam.transform.position = seatedEyeBase + new Vector3(Mathf.Sin(t * 0.40f) * 0.007f, breathY, 0f);
@@ -589,8 +589,11 @@ public static class RenderCinematicVideos
         inst.ApplyPoseForHoldMode(true, seatedEyeBase + new Vector3(0f, breathY * 0.5f, 0f), Quaternion.identity, t);
         if (isFirstFrame)
         {
-            bow.EvaluateSongAtTime(t, out _);
-            if (playerAv != null) playerAv.EvaluatePoseAtTime(t);
+            for (int warm = 0; warm < 2; warm++)
+            {
+                bow.EvaluateSongAtTime(t, out _);
+                if (playerAv != null) playerAv.EvaluatePoseAtTime(t);
+            }
         }
         bow.EvaluateSongAtTime(t, out _);
         if (playerAv != null) playerAv.EvaluatePoseAtTime(t);
@@ -650,36 +653,36 @@ public static class RenderCinematicVideos
     private static CinemaShot ShotLowHero(Vector3 chest, Quaternion bodyRot, float t, float segU)
     {
         float dolly = Mathf.Lerp(1.68f, 1.38f, segU);
-        Vector3 camPos = chest + bodyRot * new Vector3(0.58f + Mathf.Sin(t * 0.35f) * 0.04f, -0.08f + segU * 0.14f, dolly);
-        Vector3 look = chest + Vector3.up * 0.10f + bodyRot * new Vector3(0f, 0f, 0.06f);
+        Vector3 camPos = chest + bodyRot * new Vector3(0.58f + Mathf.Sin(t * 0.35f) * 0.04f, -0.06f + segU * 0.14f, dolly);
+        Vector3 look = chest + Vector3.up * 0.06f + bodyRot * new Vector3(0f, 0f, 0.06f);
         return BuildShot(camPos, look, 40f, 52f, 3.5f);
     }
 
     private static CinemaShot ShotMacroBow(Vector3 bowCenter, Vector3 bridgePos, Quaternion bodyRot, float t, float segU)
     {
-        Vector3 focus = Vector3.Lerp(bridgePos, bowCenter, 0.50f);
-        Vector3 camPos = focus + bodyRot * new Vector3(Mathf.Lerp(-0.32f, -0.44f, segU), 0.10f + Mathf.Sin(t * 0.6f) * 0.015f, 0.72f);
-        return BuildShot(camPos, focus, 26f, 82f, 2.2f);
+        Vector3 focus = Vector3.Lerp(bridgePos, bowCenter, 0.55f);
+        Vector3 camPos = focus + bodyRot * new Vector3(Mathf.Lerp(-0.14f, -0.26f, segU), 0.12f + Mathf.Sin(t * 0.6f) * 0.015f, 0.78f);
+        return BuildShot(camPos, focus, 26f, 82f, 2.4f);
     }
 
     private static CinemaShot ShotMacroNeck(Vector3 neckMid, Vector3 fingerPos, Quaternion bodyRot, float t, float segU)
     {
-        Vector3 focus = Vector3.Lerp(neckMid, fingerPos, 0.40f);
-        Vector3 camPos = focus + bodyRot * new Vector3(Mathf.Lerp(0.46f, 0.34f, segU), 0.06f + Mathf.Cos(t * 0.55f) * 0.015f, 0.70f);
-        return BuildShot(camPos, focus, 27f, 80f, 2.2f);
+        Vector3 focus = Vector3.Lerp(neckMid, fingerPos, 0.45f);
+        Vector3 camPos = focus + bodyRot * new Vector3(Mathf.Lerp(-0.24f, -0.10f, segU), 0.08f + Mathf.Cos(t * 0.55f) * 0.015f, 0.74f);
+        return BuildShot(camPos, focus, 27f, 80f, 2.4f);
     }
 
     private static CinemaShot ShotTightPortrait(Vector3 chest, Vector3 neckMid, Quaternion bodyRot, float t, float segU)
     {
-        Vector3 focus = Vector3.Lerp(chest + Vector3.up * 0.18f, neckMid, 0.30f);
+        Vector3 focus = Vector3.Lerp(chest + Vector3.up * 0.16f, neckMid, 0.30f);
         Vector3 camPos = focus + bodyRot * new Vector3(Mathf.Lerp(0.32f, 0.22f, segU), 0.08f, 1.05f);
         return BuildShot(camPos, focus, 32f, 68f, 2.5f);
     }
 
     private static CinemaShot ShotOtsPov(Vector3 chest, Quaternion bodyRot, Vector3 neckMid, Vector3 bridgePos, float t)
     {
-        Vector3 camPos = chest + bodyRot * new Vector3(-0.34f + Mathf.Sin(t * 0.45f) * 0.02f, 0.28f + Mathf.Cos(t * 0.6f) * 0.012f, -0.26f);
-        Vector3 look = Vector3.Lerp(neckMid, bridgePos, 0.42f);
+        Vector3 camPos = chest + bodyRot * new Vector3(-0.38f + Mathf.Sin(t * 0.45f) * 0.02f, 0.34f + Mathf.Cos(t * 0.6f) * 0.012f, -0.20f);
+        Vector3 look = Vector3.Lerp(neckMid, bridgePos, 0.48f);
         return BuildShot(camPos, look, 44f, 44f, 3.2f);
     }
 

@@ -2025,28 +2025,28 @@ namespace VRRavanhatta
             Vector3 ravUp = instrument.transform.up;
             Vector3 ravFront = instrument.transform.forward;
 
-            // Left hand: cradle bamboo Dandi underneath/outer-left while active stopping fingertip presses the melody string
+            // Left hand: cradle bamboo Dandi underneath/outer-left while active stopping fingertip presses the front melody string
             float activeOffsetIdx = instrument.ActiveLeftFingerName == "Ring" ? 2f
                 : (instrument.ActiveLeftFingerName == "Middle" ? 1f : 0f);
             Vector3 indexBase = activeFingerPos + ravUp * (activeOffsetIdx * 0.021f);
 
-            Vector3 leftPalm = indexBase + ravOuter * 0.032f - ravFront * 0.014f - ravUp * 0.026f;
-            Vector3 leftFallbackToElbow = (ravFront * 0.60f + ravOuter * 0.50f - ravUp * 0.62f).normalized;
+            Vector3 leftPalm = indexBase + ravOuter * 0.030f + ravFront * 0.002f - ravUp * 0.024f;
+            Vector3 leftFallbackToElbow = (ravFront * 0.58f + ravOuter * 0.52f - ravUp * 0.63f).normalized;
             Vector3 leftToElbow = _leftElbowHintWorld.HasValue && (_leftElbowHintWorld.Value - leftPalm).sqrMagnitude > 0.0025f
-                ? Vector3.Slerp((_leftElbowHintWorld.Value - leftPalm).normalized, leftFallbackToElbow, 0.25f).normalized
+                ? Vector3.Slerp((_leftElbowHintWorld.Value - leftPalm).normalized, leftFallbackToElbow, 0.15f).normalized
                 : leftFallbackToElbow;
-            Vector3 leftWrist = leftPalm + leftToElbow * 0.056f;
+            Vector3 leftWrist = leftPalm + leftToElbow * 0.052f;
 
-            _leftTips[0] = indexBase + ravOuter * 0.017f - ravFront * 0.022f + ravUp * 0.014f;
-            _leftTips[1] = indexBase + ravFront * (activeOffsetIdx == 0f ? 0.003f : 0.013f);
-            _leftTips[2] = indexBase - ravUp * 0.021f + ravFront * (activeOffsetIdx == 1f ? 0.003f : 0.013f);
-            _leftTips[3] = indexBase - ravUp * 0.042f + ravFront * (activeOffsetIdx == 2f ? 0.003f : 0.014f);
-            _leftTips[4] = indexBase - ravUp * 0.061f + ravOuter * 0.010f + ravFront * 0.014f;
+            _leftTips[0] = indexBase + ravOuter * 0.020f - ravFront * 0.010f + ravUp * 0.010f;
+            _leftTips[1] = indexBase + ravFront * (activeOffsetIdx == 0f ? 0.006f : 0.015f);
+            _leftTips[2] = indexBase - ravUp * 0.021f + ravFront * (activeOffsetIdx == 1f ? 0.006f : 0.015f);
+            _leftTips[3] = indexBase - ravUp * 0.042f + ravFront * (activeOffsetIdx == 2f ? 0.006f : 0.016f);
+            _leftTips[4] = indexBase - ravUp * 0.061f + ravOuter * 0.010f + ravFront * 0.016f;
 
             Vector3 leftAim = (leftPalm - leftWrist).sqrMagnitude > 1e-5f
                 ? (leftPalm - leftWrist).normalized
                 : -leftFallbackToElbow;
-            Vector3 leftDorsal = Vector3.ProjectOnPlane(ravOuter * 0.80f - ravFront * 0.45f - ravUp * 0.30f, leftAim);
+            Vector3 leftDorsal = Vector3.ProjectOnPlane(ravOuter * 0.80f - ravFront * 0.35f - ravUp * 0.30f, leftAim);
             if (leftDorsal.sqrMagnitude < 1e-5f) leftDorsal = ravOuter;
             leftDorsal.Normalize();
             _latestLeftPalmRot = Quaternion.LookRotation(leftAim, leftDorsal);
@@ -2058,17 +2058,17 @@ namespace VRRavanhatta
                 : transform.up;
 
             Vector3 bodyRight = -ravOuter;
-            Vector3 rightFallbackToElbow = (ravFront * 0.58f + bodyRight * 0.56f - Vector3.up * 0.59f).normalized;
+            Vector3 rightFallbackToElbow = (ravFront * 0.62f + bodyRight * 0.56f - Vector3.up * 0.55f).normalized;
             Vector3 rightToElbow = _rightElbowHintWorld.HasValue && (_rightElbowHintWorld.Value - handleCenter).sqrMagnitude > 0.0025f
-                ? Vector3.Slerp((_rightElbowHintWorld.Value - handleCenter).normalized, rightFallbackToElbow, 0.25f).normalized
+                ? Vector3.Slerp((_rightElbowHintWorld.Value - handleCenter).normalized, rightFallbackToElbow, 0.15f).normalized
                 : rightFallbackToElbow;
-            Vector3 rightWrist = handleCenter + rightToElbow * 0.066f;
-            Vector3 rightPalm = Vector3.Lerp(rightWrist, handleCenter, 0.56f);
+            Vector3 rightWrist = handleCenter + rightToElbow * 0.054f;
+            Vector3 rightPalm = Vector3.Lerp(rightWrist, handleCenter, 0.62f);
 
             Vector3 rightAim = (handleCenter - rightWrist).sqrMagnitude > 1e-5f
                 ? (handleCenter - rightWrist).normalized
                 : -rightFallbackToElbow;
-            Vector3 rawRightDorsal = Vector3.up * 0.78f + bodyRight * 0.35f - ravFront * 0.25f;
+            Vector3 rawRightDorsal = Vector3.up * 0.82f + bodyRight * 0.30f - ravFront * 0.22f;
             Vector3 rightDorsal = Vector3.ProjectOnPlane(rawRightDorsal, rightAim);
             if (rightDorsal.sqrMagnitude < 1e-4f) rightDorsal = Vector3.up;
             rightDorsal.Normalize();
@@ -2079,11 +2079,11 @@ namespace VRRavanhatta
             gripWrapOut.Normalize();
             if (Vector3.Dot(gripWrapOut, rightAim) < 0f) gripWrapOut = -gripWrapOut;
 
-            _rightTips[0] = handleCenter + bowHairDir * 0.012f - rightDorsal * 0.014f + gripWrapOut * 0.008f;
-            _rightTips[1] = handleCenter + bowHairDir * 0.022f + rightDorsal * 0.006f + gripWrapOut * 0.015f;
-            _rightTips[2] = handleCenter + bowHairDir * 0.004f - rightDorsal * 0.005f + gripWrapOut * 0.016f;
-            _rightTips[3] = handleCenter - bowHairDir * 0.014f - rightDorsal * 0.010f + gripWrapOut * 0.014f;
-            _rightTips[4] = handleCenter - bowHairDir * 0.030f - rightDorsal * 0.012f + gripWrapOut * 0.010f;
+            _rightTips[0] = handleCenter + bowHairDir * 0.014f - rightDorsal * 0.015f + gripWrapOut * 0.006f;
+            _rightTips[1] = handleCenter + bowHairDir * 0.022f - rightDorsal * 0.008f + gripWrapOut * 0.014f;
+            _rightTips[2] = handleCenter + bowHairDir * 0.004f - rightDorsal * 0.011f + gripWrapOut * 0.015f;
+            _rightTips[3] = handleCenter - bowHairDir * 0.014f - rightDorsal * 0.013f + gripWrapOut * 0.013f;
+            _rightTips[4] = handleCenter - bowHairDir * 0.030f - rightDorsal * 0.014f + gripWrapOut * 0.009f;
 
             if (_offlineBareHandSim)
             {
@@ -2133,14 +2133,14 @@ namespace VRRavanhatta
             outBones[19] = tips[0];
 
             // Index (6,7,8,20), Middle (9,10,11,21), Ring (12,13,14,22), Pinky (15,16,17,18,23)
-            float[] sideOffsets = { 0.023f, 0.005f, -0.013f, -0.029f };
+            float[] sideOffsets = { 0.021f, 0.005f, -0.011f, -0.026f };
             int[] mcpIdx = { 6, 9, 12, 16 };
             for (int f = 0; f < 4; f++)
             {
                 Vector3 tip = tips[f + 1];
-                Vector3 mcp = palmPos + palmDir * 0.028f + thumbSide * sideOffsets[f] + up * 0.004f;
-                Vector3 pip = Vector3.Lerp(mcp, tip, 0.45f) + up * 0.014f;
-                Vector3 dip = Vector3.Lerp(mcp, tip, 0.76f) + up * 0.009f;
+                Vector3 mcp = palmPos + palmDir * 0.026f + thumbSide * sideOffsets[f] + up * 0.005f;
+                Vector3 pip = Vector3.Lerp(mcp, tip, 0.44f) + up * 0.016f;
+                Vector3 dip = Vector3.Lerp(mcp, tip, 0.74f) + up * 0.010f;
                 if (f < 3)
                 {
                     int b = mcpIdx[f];
