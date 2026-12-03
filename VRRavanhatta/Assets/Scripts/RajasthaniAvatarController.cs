@@ -793,6 +793,7 @@ namespace VRRavanhatta
             bool hasLeft = bowController != null && bowController.HasTrackedLeftWrist;
             bool hasRight = bowController != null && bowController.HasTrackedRightWrist;
 
+            float reachCap = forceFloorCrossLeggedSit ? 0.12f : 0.04f;
             if (hasLeft && _upperArmL != null)
             {
                 Vector3 torsoCenter = _chest != null ? _chest.position : (transform.position + Vector3.up * (1.22f * activeScale));
@@ -802,7 +803,7 @@ namespace VRRavanhatta
                     - transform.forward * (0.14f * activeScale);
                 poleL = RavanhattaPhysicsSolver.ResolveElbowOutsideTorso(torsoCenter, 0.23f * activeScale, poleL);
                 poleL = RavanhattaPhysicsSolver.ResolveArmPointAgainstInstrument(instrument, poleL, 0.045f);
-                SolveTwoBoneIK(_upperArmL, _forearmL, _handL, _upperArmLenL * activeScale, _forearmLenL * activeScale, bowController.LeftWristWorldPos, poleL);
+                SolveTwoBoneIK(_upperArmL, _forearmL, _handL, _upperArmLenL * activeScale, _forearmLenL * activeScale, bowController.LeftWristWorldPos, poleL, reachCap);
                 if (_forearmL != null && _handL != null)
                 {
                     Vector3 armMid = (_forearmL.position + _handL.position) * 0.5f;
@@ -810,7 +811,7 @@ namespace VRRavanhatta
                     if ((clrMid - armMid).sqrMagnitude > 1e-6f)
                     {
                         poleL += (clrMid - armMid) * 1.4f;
-                        SolveTwoBoneIK(_upperArmL, _forearmL, _handL, _upperArmLenL * activeScale, _forearmLenL * activeScale, bowController.LeftWristWorldPos, poleL);
+                        SolveTwoBoneIK(_upperArmL, _forearmL, _handL, _upperArmLenL * activeScale, _forearmLenL * activeScale, bowController.LeftWristWorldPos, poleL, reachCap);
                     }
                 }
             }
@@ -828,7 +829,7 @@ namespace VRRavanhatta
                     - transform.forward * (0.14f * activeScale);
                 poleR = RavanhattaPhysicsSolver.ResolveElbowOutsideTorso(torsoCenter, 0.23f * activeScale, poleR);
                 poleR = RavanhattaPhysicsSolver.ResolveArmPointAgainstInstrument(instrument, poleR, 0.045f);
-                SolveTwoBoneIK(_upperArmR, _forearmR, _handR, _upperArmLenR * activeScale, _forearmLenR * activeScale, bowController.RightWristWorldPos, poleR);
+                SolveTwoBoneIK(_upperArmR, _forearmR, _handR, _upperArmLenR * activeScale, _forearmLenR * activeScale, bowController.RightWristWorldPos, poleR, reachCap);
                 if (_forearmR != null && _handR != null)
                 {
                     Vector3 armMid = (_forearmR.position + _handR.position) * 0.5f;
@@ -836,7 +837,7 @@ namespace VRRavanhatta
                     if ((clrMid - armMid).sqrMagnitude > 1e-6f)
                     {
                         poleR += (clrMid - armMid) * 1.4f;
-                        SolveTwoBoneIK(_upperArmR, _forearmR, _handR, _upperArmLenR * activeScale, _forearmLenR * activeScale, bowController.RightWristWorldPos, poleR);
+                        SolveTwoBoneIK(_upperArmR, _forearmR, _handR, _upperArmLenR * activeScale, _forearmLenR * activeScale, bowController.RightWristWorldPos, poleR, reachCap);
                     }
                 }
             }
@@ -1002,7 +1003,8 @@ namespace VRRavanhatta
             float lenUpper,
             float lenLower,
             Vector3 targetPos,
-            Vector3 polePos)
+            Vector3 polePos,
+            float maxStretch = 0.04f)
         {
             if (upperBone == null || lowerBone == null || endBone == null) return;
 
@@ -1036,9 +1038,11 @@ namespace VRRavanhatta
             Vector3 toWrist = targetPos - lowerBone.position;
             float curLowerDist = Vector3.Distance(lowerBone.position, endBone.position);
             float desiredLowerDist = toWrist.magnitude;
-            if (desiredLowerDist > curLowerDist + 0.002f && curLowerDist > 1e-4f)
+            if (desiredLowerDist > 1e-4f && curLowerDist > 1e-4f)
             {
-                float clampedDistFinal = Mathf.Min(desiredLowerDist, curLowerDist + 0.04f);
+                float minLower = Mathf.Max(0.08f, curLowerDist - 0.06f);
+                float maxLower = curLowerDist + Mathf.Max(0.01f, maxStretch);
+                float clampedDistFinal = Mathf.Clamp(desiredLowerDist, minLower, maxLower);
                 endBone.position = lowerBone.position + (toWrist / desiredLowerDist) * clampedDistFinal;
             }
         }

@@ -259,7 +259,7 @@ public static class RenderCinematicVideos
         if (playerAv != null) playerAv.forceFloorCrossLeggedSit = true;
 
         inst.EnsureInitializedForRender();
-        inst.shoulderLocalOffset = new Vector3(-0.09f, -0.41f, 0.24f);
+        inst.shoulderLocalOffset = new Vector3(-0.08f, -0.40f, 0.19f);
         inst.SetShoulderRestMode(true);
         inst.RecenterSeatedAnchor(seatedEyeBase, Quaternion.identity);
         inst.ApplyPoseForHoldMode(true, seatedEyeBase, Quaternion.identity, 0f);
@@ -284,8 +284,8 @@ public static class RenderCinematicVideos
         }
 
         bow.SelectMelody(songIdx);
-        // Tightened to fit within the new 0.04m IK forearm stretch cap in RajasthaniAvatarController
-        bow.desktopBowSweepAmplitude = 0.130f;
+        // Tightened so both wrists remain strictly inside natural arm reach with zero cuff gap
+        bow.desktopBowSweepAmplitude = 0.115f;
         bow.SyncBowBaseToInstrument();
         bow.SetOfflineBareHandSimulation(true);
 
@@ -526,7 +526,7 @@ public static class RenderCinematicVideos
 
     private static void ConfigurePhotorealCinemaLighting(Vector3 seatedEyeBase)
     {
-        foreach (Light l in UnityEngine.Object.FindObjectsByType<Light>(FindObjectsInactive.Exclude))
+        foreach (Light l in UnityEngine.Object.FindObjectsByType<Light>(FindObjectsInactive.Exclude, FindObjectsSortMode.None))
         {
             if (l != null && l.type == LightType.Directional)
             {

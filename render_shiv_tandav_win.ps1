@@ -365,6 +365,7 @@ Write-Host "[START] Launching Unity GPU batchmode (first run on a fresh clone im
 $sw = [System.Diagnostics.Stopwatch]::StartNew()
 
 $proc = Start-Process -FilePath $UnityBin -ArgumentList $UnityArgs -WorkingDirectory $RepoRoot -PassThru -NoNewWindow
+$null = $proc.Handle
 
 [long]$logPos = 0
 $announcedImport = $false
@@ -418,11 +419,17 @@ if (Test-Path $LogFile) {
     } catch { }
 }
 
-if ($proc.ExitCode -ne 0) {
+$exitCode = if ($null -ne $proc.ExitCode) { [int]$proc.ExitCode } else { 1 }
+if ($exitCode -ne 0) {
     Write-Host ""
-    Write-Host "[ERROR] Unity exited with code $($proc.ExitCode) after $([Math]::Round($sw.Elapsed.TotalSeconds, 1))s." -ForegroundColor Red
+    Write-Host "[ERROR] Unity exited with code $exitCode after $([Math]::Round($sw.Elapsed.TotalSeconds, 1))s." -ForegroundColor Red
+    if (Test-Path $LogFile) {
+        Write-Host "--- Last 30 lines of $LogFile ---" -ForegroundColor Yellow
+        Get-Content -Path $LogFile -Tail 30 | ForEach-Object { Write-Host $_ }
+        Write-Host "--- End of log tail ---" -ForegroundColor Yellow
+    }
     Write-Host "Check full log: $LogFile" -ForegroundColor Red
-    exit $proc.ExitCode
+    exit $exitCode
 }
 
 $missing = @($OutList | Where-Object { -not (Test-Path $_) -or ((Get-Item $_).Length -eq 0) })

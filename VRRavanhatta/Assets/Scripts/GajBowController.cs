@@ -2035,7 +2035,7 @@ namespace VRRavanhatta
             Vector3 leftToElbow = _leftElbowHintWorld.HasValue && (_leftElbowHintWorld.Value - leftPalm).sqrMagnitude > 0.0025f
                 ? Vector3.Slerp((_leftElbowHintWorld.Value - leftPalm).normalized, leftFallbackToElbow, 0.15f).normalized
                 : leftFallbackToElbow;
-            Vector3 leftWrist = leftPalm + leftToElbow * 0.052f;
+            Vector3 leftWrist = leftPalm + leftToElbow * 0.044f;
 
             _leftTips[0] = indexBase + ravOuter * 0.020f - ravFront * 0.010f + ravUp * 0.010f;
             _leftTips[1] = indexBase + ravFront * (activeOffsetIdx == 0f ? 0.006f : 0.015f);
@@ -2062,7 +2062,7 @@ namespace VRRavanhatta
             Vector3 rightToElbow = _rightElbowHintWorld.HasValue && (_rightElbowHintWorld.Value - handleCenter).sqrMagnitude > 0.0025f
                 ? Vector3.Slerp((_rightElbowHintWorld.Value - handleCenter).normalized, rightFallbackToElbow, 0.15f).normalized
                 : rightFallbackToElbow;
-            Vector3 rightWrist = handleCenter + rightToElbow * 0.054f;
+            Vector3 rightWrist = handleCenter + rightToElbow * 0.046f;
             Vector3 rightPalm = Vector3.Lerp(rightWrist, handleCenter, 0.62f);
 
             Vector3 rightAim = (handleCenter - rightWrist).sqrMagnitude > 1e-5f

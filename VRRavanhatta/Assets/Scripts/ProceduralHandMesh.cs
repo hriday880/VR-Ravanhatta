@@ -69,9 +69,9 @@ namespace VRRavanhatta
             AddTube(new[] { 0, PalmMidPointIdx, 9 },
                 new[] { 0.0158f, 0.0200f, 0.0112f },
                 new[] { 0.62f, 0.60f, 0.80f });
-            // Continuous 3-point wrist-through-bangle sleeve bridge
+            // Continuous 3-point wrist-through-bangle sleeve bridge (tucked cleanly inside sleeve radius)
             AddTube(new[] { ForearmPointIdx, WristSocketPointIdx, 0 },
-                new[] { 0.0235f, 0.0200f, 0.0170f },
+                new[] { 0.0195f, 0.0180f, 0.0165f },
                 new[] { 0.85f, 0.85f, 0.80f });
 
             int vertCount = 0;
@@ -177,8 +177,8 @@ namespace VRRavanhatta
                 Vector3 sleeveDir = fromSocketToElbow.sqrMagnitude > 0.0004f
                     ? fromSocketToElbow.normalized
                     : ((elbowWorldPos.Value - wrist).sqrMagnitude > 0.0004f ? (elbowWorldPos.Value - wrist).normalized : -handDir);
-                _points[WristSocketPointIdx] = socketPos;
-                _points[ForearmPointIdx] = socketPos + sleeveDir * (0.075f * scale);
+                _points[WristSocketPointIdx] = Vector3.Lerp(wrist, socketPos, 0.85f);
+                _points[ForearmPointIdx] = socketPos + sleeveDir * (0.055f * scale);
             }
             else if (elbowWorldPos.HasValue && (elbowWorldPos.Value - wrist).sqrMagnitude > 0.0004f)
             {

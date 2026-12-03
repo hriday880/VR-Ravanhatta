@@ -80,7 +80,7 @@ namespace VRRavanhatta
         {
             if (_mainKeyLight == null)
             {
-                foreach (Light l in FindObjectsByType<Light>())
+                foreach (Light l in FindObjectsByType<Light>(FindObjectsSortMode.None))
                 {
                     if (l != null && l.type == LightType.Directional) { _mainKeyLight = l; break; }
                 }

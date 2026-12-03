@@ -4,6 +4,7 @@ using System.Diagnostics;
 using System.Globalization;
 using System.IO;
 using System.Text;
+using System.Threading;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -96,6 +97,8 @@ public static class RenderShivTandavSimulation
         string timelineTsv = GetEnv("SHIV_TANDAV_TIMELINE_TSV", Path.Combine(repoRoot, "shiv_tandav_timeline.tsv"));
         string avatarAngle = GetEnv("SHIV_TANDAV_AVATAR_ANGLE", "auto").Trim().ToLowerInvariant();
         string encoder = GetEnv("SHIV_TANDAV_ENCODER", "libx264").Trim().ToLowerInvariant();
+        bool lowCpuMode = GetEnv("SHIV_TANDAV_LOW_CPU", "0").Trim() == "1";
+        int frameSleepMs = Mathf.Clamp(GetEnvInt("SHIV_TANDAV_FRAME_SLEEP_MS", lowCpuMode ? 30 : 0), 0, 500);
         string outDir = GetEnv("SHIV_TANDAV_OUT_DIR", repoRoot);
         string qaDir = GetEnv("SHIV_TANDAV_QA_DIR", "").Trim();
         string ffmpegBin = ResolveFfmpegBinary();
@@ -138,7 +141,7 @@ public static class RenderShivTandavSimulation
         if (playerAv != null) playerAv.forceFloorCrossLeggedSit = true;
 
         inst.EnsureInitializedForRender();
-        inst.shoulderLocalOffset = new Vector3(-0.09f, -0.41f, 0.24f);
+        inst.shoulderLocalOffset = new Vector3(-0.08f, -0.40f, 0.19f);
         inst.SetShoulderRestMode(true);
         inst.RecenterSeatedAnchor(seatedEyeBase, Quaternion.identity);
         inst.ApplyPoseForHoldMode(true, seatedEyeBase, Quaternion.identity, 0f);
@@ -168,8 +171,8 @@ public static class RenderShivTandavSimulation
         }
 
         bow.SelectMelody(shivIdx);
-        // Tightened to fit within the new 0.04m IK forearm stretch cap in RajasthaniAvatarController
-        bow.desktopBowSweepAmplitude = 0.130f;
+        // Tightened so both wrists remain strictly inside natural arm reach with zero cuff gap
+        bow.desktopBowSweepAmplitude = 0.115f;
         bow.SyncBowBaseToInstrument();
         bow.SetOfflineBareHandSimulation(true);
 
@@ -252,33 +255,33 @@ public static class RenderShivTandavSimulation
             throw new InvalidOperationException("Main Camera missing.");
         }
         povCam.stereoTargetEye = StereoTargetEyeMask.None;
-        povCam.allowHDR = true;
-        povCam.allowMSAA = true;
+        povCam.allowHDR = !lowCpuMode;
+        povCam.allowMSAA = !lowCpuMode;
         povCam.fieldOfView = 72f;
         povCam.nearClipPlane = 0.04f;
         povCam.farClipPlane = 40f;
         povCam.cullingMask &= ~((1 << RajasthaniAvatarController.ThirdPersonOnlyLayer)
             | (1 << AvatarCameraRecorder.OverlayLayer)
             | (1 << AvatarCameraRecorder.CamRigLayer));
-        ConfigureUrpCameraData(povCam);
+        ConfigureUrpCameraData(povCam, lowCpuMode);
 
         // Camera 2: Offscreen 3rd-person "Record Yourself" avatar camera
         GameObject avatarCamGo = new GameObject("ShivTandavAvatarCam");
         Camera avatarCam = avatarCamGo.AddComponent<Camera>();
         avatarCam.enabled = false;
         avatarCam.stereoTargetEye = StereoTargetEyeMask.None;
-        avatarCam.allowHDR = true;
-        avatarCam.allowMSAA = true;
+        avatarCam.allowHDR = !lowCpuMode;
+        avatarCam.allowMSAA = !lowCpuMode;
         avatarCam.clearFlags = povCam.clearFlags;
         avatarCam.backgroundColor = povCam.backgroundColor;
         avatarCam.nearClipPlane = 0.08f;
         avatarCam.farClipPlane = 35f;
         avatarCam.cullingMask = ~((1 << AvatarCameraRecorder.OverlayLayer)
             | (1 << AvatarCameraRecorder.CamRigLayer));
-        ConfigureUrpCameraData(avatarCam);
+        ConfigureUrpCameraData(avatarCam, lowCpuMode);
 
         RenderTexture rt = new RenderTexture(width, height, 24, RenderTextureFormat.ARGB32);
-        rt.antiAliasing = 4;
+        rt.antiAliasing = lowCpuMode ? 1 : 4;
         rt.Create();
         Texture2D readTex = new Texture2D(width, height, TextureFormat.RGB24, false);
 
@@ -290,7 +293,7 @@ public static class RenderShivTandavSimulation
 
         try
         {
-            string videoCodecArgs = BuildVideoCodecArgs(encoder);
+            string videoCodecArgs = BuildVideoCodecArgs(encoder, lowCpuMode);
             if (renderPov)
             {
                 ffPov = StartFfmpegPipe(ffmpegBin, width, height, fps, durationSec, videoCodecArgs, audioWav, povMp4);
@@ -356,6 +359,11 @@ public static class RenderShivTandavSimulation
                 {
                     float pct = (100f * (f + 1)) / totalFrames;
                     UnityEngine.Debug.Log($"[ShivTandavRender] Frame {f + 1}/{totalFrames} ({t:F1}s / {durationSec:F1}s, {pct:F1}%)");
+                }
+
+                if (frameSleepMs > 0)
+                {
+                    Thread.Sleep(frameSleepMs);
                 }
             }
 
@@ -671,16 +679,18 @@ public static class RenderShivTandavSimulation
         }
     }
 
-    private static string BuildVideoCodecArgs(string encoder)
+    private static string BuildVideoCodecArgs(string encoder, bool lowCpuMode)
     {
         switch (encoder)
         {
             case "nvenc":
                 return "-c:v h264_nvenc -preset p4 -cq 19 -b:v 0";
             case "videotoolbox":
-                return "-c:v h264_videotoolbox -b:v 8M";
+                return "-c:v h264_videotoolbox -b:v 4M";
             case "libx264":
-                return "-c:v libx264 -preset fast -crf 18";
+                return lowCpuMode
+                    ? "-c:v libx264 -preset ultrafast -crf 23 -threads 1"
+                    : "-c:v libx264 -preset fast -crf 18";
             default:
                 throw new ArgumentException($"Unsupported SHIV_TANDAV_ENCODER '{encoder}'. Use libx264, nvenc, or videotoolbox.");
         }
@@ -749,13 +759,13 @@ public static class RenderShivTandavSimulation
         if (go != null) go.SetActive(false);
     }
 
-    private static void ConfigureUrpCameraData(Camera cam)
+    private static void ConfigureUrpCameraData(Camera cam, bool lowCpuMode)
     {
         if (cam == null) return;
         var urpData = cam.GetComponent<UniversalAdditionalCameraData>();
         if (urpData == null) urpData = cam.gameObject.AddComponent<UniversalAdditionalCameraData>();
-        urpData.renderPostProcessing = true;
-        urpData.antialiasing = AntialiasingMode.SubpixelMorphologicalAntiAliasing;
+        urpData.renderPostProcessing = !lowCpuMode;
+        urpData.antialiasing = lowCpuMode ? AntialiasingMode.None : AntialiasingMode.SubpixelMorphologicalAntiAliasing;
         urpData.antialiasingQuality = AntialiasingQuality.High;
     }
 
