@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Double-clickable macOS launcher: renders bella_ciao_performance.mp4
 # (standing Rajasthani avatar playing Bella Ciao, no app UI, synced Bhopa Ravanhatta audio).
-# Options (env vars): BELLA_CIAO_WIDTH/HEIGHT/FPS, BELLA_CIAO_ANGLE (auto|front|close|threeq|side|handL|handR),
+# Options (env vars): BELLA_CIAO_WIDTH/HEIGHT/FPS, BELLA_CIAO_ANGLE (auto|front|pov|close|threeq|side|handL|handR),
 #                     BELLA_CIAO_POSTURE (stand|sit), BELLA_CIAO_ENCODER (videotoolbox|libx264), UNITY_BIN, BELLA_CIAO_FFMPEG
 set -euo pipefail
 
@@ -59,4 +59,5 @@ CODE=$?
 set -e
 grep -E "\[BellaCiaoRender\]|error CS" "${LOG_FILE}" | grep -v "Frame " || true
 if [ ${CODE} -ne 0 ]; then echo "[FAILED] Unity exited with ${CODE}. See ${LOG_FILE}" >&2; exit ${CODE}; fi
-echo "[DONE] ${BELLA_CIAO_OUT_DIR}/bella_ciao_performance.mp4"
+if [ "$BELLA_CIAO_ANGLE" = "auto" ]; then OUTN=bella_ciao_performance.mp4; else OUTN="bella_ciao_${BELLA_CIAO_ANGLE}.mp4"; fi
+echo "[DONE] ${BELLA_CIAO_OUT_DIR}/${OUTN}"

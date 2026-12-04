@@ -1,7 +1,7 @@
 ﻿#Requires -Version 5.1
 [CmdletBinding()]
 param(
-    [ValidateSet("auto", "front", "close", "threeq", "side", "handL", "handR")]
+    [ValidateSet("auto", "front", "pov", "close", "threeq", "side", "handL", "handR")]
     [string]$Angle = "auto",
 
     [ValidateSet("stand", "sit")]
@@ -316,7 +316,8 @@ if (Test-Path $TimelineTsv) {
 Test-UnityLockfile $ProjectDir -IsDryRun:$DryRun
 
 $OutList = New-Object System.Collections.Generic.List[string]
-$OutList.Add((Join-Path $OutDir "bella_ciao_performance.mp4"))
+$OutName = if ($Angle -eq "auto") { "bella_ciao_performance.mp4" } else { "bella_ciao_$($Angle.ToLowerInvariant()).mp4" }
+$OutList.Add((Join-Path $OutDir $OutName))
 
 Write-Host "Unity    : $UnityBin"
 Write-Host "Project  : $ProjectDir"

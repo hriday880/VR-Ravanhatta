@@ -19,7 +19,10 @@ using VRRavanhatta;
 /// avatar's real wrists every frame (hands can never leave the sleeves) and fingers
 /// curled by per-joint IK onto the string / around the Gaj bow handle.
 ///
-/// Output: bella_ciao_performance.mp4 (synced to bella_ciao_audio.wav + bella_ciao_timeline.tsv).
+/// Output (synced to bella_ciao_audio.wav + bella_ciao_timeline.tsv):
+///   BELLA_CIAO_ANGLE=auto  -> bella_ciao_performance.mp4 (cinematic multi-camera cut)
+///   BELLA_CIAO_ANGLE=front -> bella_ciao_front.mp4       (locked straight-on audience view)
+///   BELLA_CIAO_ANGLE=pov   -> bella_ciao_pov.mp4         (first-person VR view through the player's eyes)
 /// QA:     BELLA_CIAO_QA_TIMES="3,12.5" BELLA_CIAO_QA_ANGLES="front,close,handL,handR" renders PNG stills only.
 /// </summary>
 public static class RenderBellaCiaoVideo
@@ -117,6 +120,8 @@ public static class RenderBellaCiaoVideo
         int height = Mathf.Max(120, GetEnvInt("BELLA_CIAO_HEIGHT", 1080));
         int fps = Mathf.Clamp(GetEnvInt("BELLA_CIAO_FPS", 30), 1, 120);
         string angle = GetEnv("BELLA_CIAO_ANGLE", "auto").Trim().ToLowerInvariant();
+        string outName = angle == "auto" ? "bella_ciao_performance.mp4" : $"bella_ciao_{angle}.mp4";
+        if (angle == "front") angle = "frontfixed";   // single-camera front video: locked, no drift
         string encoder = GetEnv("BELLA_CIAO_ENCODER", "libx264").Trim().ToLowerInvariant();
         string audioWav = GetEnv("BELLA_CIAO_AUDIO_WAV", Path.Combine(repoRoot, "bella_ciao_audio.wav"));
         string timelineTsv = GetEnv("BELLA_CIAO_TIMELINE_TSV", Path.Combine(repoRoot, "bella_ciao_timeline.tsv"));
@@ -155,7 +160,7 @@ public static class RenderBellaCiaoVideo
 
         // Warm-up: render every shot type once (discarded) so all shaders/textures are resident
         PoseFrame(s, 0f);
-        foreach (string warm in new[] { "front", "close", "threeq", "side", "handL", "handR" })
+        foreach (string warm in new[] { "front", "close", "threeq", "side", "handL", "handR", "frontfixed", "pov" })
         {
             PositionCamera(cam, s, warm, 0f, durationSec);
             RenderToTexture(cam, rt, readTex, width, height);
@@ -189,7 +194,7 @@ public static class RenderBellaCiaoVideo
             }
 
             Directory.CreateDirectory(outDir);
-            string outMp4 = Path.Combine(outDir, "bella_ciao_performance.mp4");
+            string outMp4 = Path.Combine(outDir, outName);
             string ffmpegBin = ResolveFfmpegBinary();
             UnityEngine.Debug.Log($"{Tag} Starting res={width}x{height}@{fps}fps, dur={durationSec:F2}s ({totalFrames} frames), " +
                                   $"angle={angle}, encoder={encoder}, ffmpeg={ffmpegBin}");
@@ -1191,6 +1196,18 @@ public static class RenderBellaCiaoVideo
     {
         Vector3 torso = s.Avatar.TorsoWorldCenter;
         Quaternion body = s.Avatar.TorsoWorldRotation;
+        if (mode == "pov")
+        {
+            // First-person VR view: exactly the player's eye camera (head split hides the avatar's own head)
+            cam.transform.SetPositionAndRotation(s.EyeCam.transform.position, s.EyeCam.transform.rotation);
+            cam.fieldOfView = 72f;
+            cam.nearClipPlane = 0.04f;
+            cam.cullingMask = ~((1 << AvatarCameraRecorder.OverlayLayer) | (1 << AvatarCameraRecorder.CamRigLayer)
+                                | (1 << RajasthaniAvatarController.ThirdPersonOnlyLayer));
+            return;
+        }
+        cam.nearClipPlane = 0.03f;
+        cam.cullingMask = ~((1 << AvatarCameraRecorder.OverlayLayer) | (1 << AvatarCameraRecorder.CamRigLayer));
         Vector3 pos, look;
         float fov;
         float blend = 0f;
@@ -1278,6 +1295,12 @@ public static class RenderBellaCiaoVideo
                 fov = 34f;
                 break;
             }
+            case "frontfixed":
+                // Audience seat straight in front of the performer, chest height, camera locked
+                pos = torso + body * new Vector3(0f, 0.14f, 1.55f);
+                look = torso + Vector3.up * 0.14f;
+                fov = 50f;
+                break;
             case "back":
                 pos = torso + body * new Vector3(0.35f, 0.45f, -0.90f);
                 look = handsMid;
