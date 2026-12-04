@@ -1,0 +1,762 @@
+Unity Editor version:    6000.6.6f1 (d20c9ac777da)
+Branch:                  6000.6/staging
+Build type:              Release
+Batch mode:              YES
+macOS version:           Version 15.8 (Build 24H23)
+Darwin version:          24.6.0
+Architecture:            x86_64
+Running under Rosetta:   NO
+Available memory:        8192 MB
+Date:                    2026-12-02T07:15:54Z
+[WARNING] The Intel macOS Editor is deprecated; it will no longer be available after Unity 6.7 LTS.
+
+VBCSCompilerPreWarmer: watching VBCSCompiler (PID 14250)
+VBCSCompilerPreWarmer: pre-warm launched (dotnet PID 14252)
+VBCSCompiler prewarm took 25.42 ms
+[Licensing::Module] Trying to connect to existing licensing client channel...
+Launching external process: /Applications/Unity/Hub/Editor/6000.6.6f1/Unity.app/Contents/Helpers/UnityLicensingClient.app/Contents/MacOS/Unity.Licensing.Client
+[Licensing::IpcConnector] Channel LicenseClient-admin doesn't exist
+[Licensing::Module] Successfully launched the LicensingClient (PId: 14253)
+Launching external process: /Applications/Unity/Hub/Editor/6000.6.6f1/Unity.app/Contents/Helpers/PackageManager/Server/UnityPackageManager
+
+COMMAND LINE ARGUMENTS:
+/Applications/Unity/Hub/Editor/6000.6.6f1/Unity.app/Contents/MacOS/Unity
+-batchmode
+-quit
+-projectPath
+/Users/admin/Downloads/vr ravanhatta/VRRavanhatta
+-job-worker-count
+2
+-background-job-worker-count
+1
+-asset-garbage-collectors
+1
+-executeMethod
+RenderShivTandavSimulation.RunBatch
+-logFile
+/Users/admin/Downloads/vr ravanhatta/unity_shiv_tandav_smoke.log
+Successfully changed project path to: /Users/admin/Downloads/vr ravanhatta/VRRavanhatta
+/Users/admin/Downloads/vr ravanhatta/VRRavanhatta
+[UnityMemory] Configuration Parameters - Can be set up in boot.config
+    "memorysetup-temp-allocator-size-gi-baking-worker=262144"
+    "memorysetup-temp-allocator-size-gi-baking-worker=262144"
+    "memorysetup-temp-allocator-size-gi-baking-worker=262144"
+    "memorysetup-temp-allocator-size-gi-baking-worker=262144"
+    "memorysetup-temp-allocator-size-gi-baking-worker=262144"
+    "memorysetup-temp-allocator-size-nav-mesh-worker=65536"
+    "memorysetup-temp-allocator-size-audio-worker=65536"
+    "memorysetup-temp-allocator-size-cloud-worker=32768"
+    "memorysetup-temp-allocator-size-preload-manager=33554432"
+    "memorysetup-remapper-allocator-initial-capacity=32768"
+    "memorysetup-temp-allocator-size-gfx=262144"
+    "memorysetup-allocator-temp-initial-block-size-main=262144"
+    "memorysetup-allocator-temp-initial-block-size-worker=262144"
+    "memorysetup-temp-allocator-size-background-worker=32768"
+    "memorysetup-temp-allocator-size-job-worker=262144"
+    "memorysetup-bucket-allocator-granularity=16"
+    "memorysetup-bucket-allocator-bucket-count=8"
+    "memorysetup-bucket-allocator-block-size=33554432"
+    "memorysetup-bucket-allocator-block-count=8"
+    "memorysetup-main-allocator-block-size=16777216"
+    "memorysetup-thread-allocator-block-size=16777216"
+    "memorysetup-main-allocator-mimalloc-enabled=1"
+    "memorysetup-gfx-main-allocator-block-size=16777216"
+    "memorysetup-gfx-thread-allocator-block-size=16777216"
+    "memorysetup-cache-allocator-block-size=4194304"
+    "memorysetup-typetree-allocator-block-size=2097152"
+    "memorysetup-profiler-bucket-allocator-granularity=16"
+    "memorysetup-profiler-bucket-allocator-bucket-count=8"
+    "memorysetup-profiler-bucket-allocator-block-size=33554432"
+    "memorysetup-profiler-bucket-allocator-block-count=8"
+    "memorysetup-profiler-allocator-block-size=16777216"
+    "memorysetup-profiler-editor-allocator-block-size=1048576"
+    "memorysetup-temp-allocator-size-main=16777216"
+    "memorysetup-job-temp-allocator-block-size=2097152"
+    "memorysetup-job-temp-allocator-block-size-background=1048576"
+    "memorysetup-job-temp-allocator-reduction-small-platforms=262144"
+Logging is directed to a specific file, skipping project log.
+Player connection [140704356417984]  Target information:
+
+Player connection [140704356417984]  * "[IP] 172.16.182.52 [Port] 55504 [Flags] 2 [Guid] 2131280906 [EditorId] 2131280906 [Version] 1048832 [Id] OSXEditor(0,Admins-MacBook-Air.local) [Debug] 1 [PackageName] OSXEditor [ProjectName] Editor" 
+
+Player connection [140704356417984] Host joined multi-casting on [225.0.0.222:54997]...
+Player connection [140704356417984] Host joined alternative multi-casting on [225.0.0.222:34997]...
+JobSystem: Creating JobQueue using job-worker-count value 2
+Input System module state changed to: Initialized.
+[Physics::Module] Initialized fallback backend.
+[Physics::Module] Id: 0xdecafbad
+[Licensing::IpcConnector] Successfully connected to: "LicenseClient-admin" at "2026-12-02T07:15:56.22398Z"
+[Package Manager] Connected to IPC stream "Upm-14242" after 2.4 seconds.
+[Licensing::Module] Licensing is not yet initialized.
+[Licensing::Client] Handshaking with LicensingClient:
+  Version:                 1.18.3+d7ffd15
+  Session Id:              c1f6c717c02d46088ffbf8fb1493d882
+  Correlation Id:          789610a1e23b8872f094646fa126dc97
+  External correlation Id: 820978645937303679
+  Machine Id:              BvZ5HMQPZYYErxa5i7VKtttvAnY=
+[Licensing::Module] Successfully connected to LicensingClient on channel: "LicenseClient-admin" (connect: 1.95s, validation: 0.24s, handshake: 3.37s)
+[Licensing::IpcConnector] Successfully connected to: "LicenseClient-admin-notifications" at "2026-12-02T07:15:59.838923Z"
+[Licensing::Module] Connected to LicensingClient (PId: 14253, launch time: 0.00, total connection time: 5.56s)
+[Licensing::Module] Error: Access token is unavailable; failed to update
+[Licensing::Client] Successfully resolved entitlement details
+[Licensing::Module] License group:
+  Id: 13470005508652-UnityPersXXXX
+  Product: Unity Personal
+  Type: Assigned
+  Expiration: Unlimited
+[Licensing::Client] Successfully updated license, isAsync: True, time: 0.06
+[Licensing::Client] Successfully resolved entitlement details
+[Licensing::Module] Licensing Background thread has ended after 5.71s
+[Licensing::Module] Licensing is initialized (took 2.20s).
+[Licensing::Client] Successfully resolved entitlement details
+Library Redirect Path: Library/
+Initialising UDS system complete:
+  - System type: Client
+  - Resource namespace: f4a09033d3cd6c395c24e132ef4c92ff
+  - Shared memory size: 1073741824
+  - Command buffer id: 1052672
+  - Command buffer size: 8192
+  - Hashmap size: 4194304
+  - Service connected: false
+Launching Unity Data Store - /Applications/Unity/Hub/Editor/6000.6.6f1/Unity.app/Contents/Helpers/Unity.DataStore 
+Unity Data Store artifact dir = Library/DataStore, working dir = /Users/admin/Downloads/vr ravanhatta/VRRavanhattaUnity Data Store running and initialised
+[Licensing::Client] Successfully resolved entitlement details
+Refreshing native plugins compatible for Editor in 3.25 ms, found 0 plugins.
+[Physics::Module] Selected backend (deferred post-plugins).
+[Physics::Module] Name: PhysX
+[Physics::Module] Id: 0xf2b8ea05
+[Physics::Module] SDK Version: 4.1.2
+[Physics::Module] Integration Version: 1.0.0
+[Physics::Module] Threading Mode: Multi-Threaded
+Initialize engine version: 6000.6.6f1 (d20c9ac777da)
+[EntityIdStore] init: VM path (explicit commit), pageSize=4096, blockCount=1048576, entitiesPerBlock=256, slots reserved=4294967296 bytes
+[Subsystems] Discovering subsystems at path /Applications/Unity/Hub/Editor/6000.6.6f1/Unity.app/Contents/Resources/UnitySubsystems
+[Subsystems] Discovering subsystems at path /Users/admin/Downloads/vr ravanhatta/VRRavanhatta/Assets
+GfxDevice: creating device client; kGfxThreadingModeNonThreaded
+Color LCD preferred device: Intel(R) Iris(TM) Plus Graphics (low power)
+Metal devices available: 1
+0: Intel(R) Iris(TM) Plus Graphics (low power)
+Using device Intel(R) Iris(TM) Plus Graphics (low power)
+Initializing Metal device caps: Intel(R) Iris(TM) Plus Graphics
+Mac GPU Family: 2
+Apple GPU Family: 0
+MSL Version: 3.0
+Has Float MSAA: 1
+Has Float Filtering: 1
+ReadWrite Texture Tier: 1
+Initialize mono
+Mono path[0] = '/Applications/Unity/Hub/Editor/6000.6.6f1/Unity.app/Contents/Resources/Scripting/Managed'
+Mono path[1] = '/Applications/Unity/Hub/Editor/6000.6.6f1/Unity.app/Contents/Resources/Scripting/BCLExtensions/runtime/netstandard2.1'
+Mono path[2] = '/Applications/Unity/Hub/Editor/6000.6.6f1/Unity.app/Contents/Resources/Scripting/MonoBleedingEdge/lib/mono/unityjit-macos'
+Mono config path = '/Applications/Unity/Hub/Editor/6000.6.6f1/Unity.app/Contents/Resources/Scripting/MonoBleedingEdge/etc'
+Using monoOptions --debugger-agent=transport=dt_socket,embedding=1,server=y,suspend=n,address=127.0.0.1:56242
+CodeReloadManager initialized
+ImportWorker Server TCP listen port: 0
+AcceleratorClientConnectionCallback - disconnected - :0
+Begin MonoManager ReloadAssembly
+Registering precompiled unity dll's ...
+Register platform support module: /Applications/Unity/Hub/Editor/6000.6.6f1/PlaybackEngines/WebGLSupport/UnityEditor.WebGL.Extensions.dll
+Register platform support module: /Applications/Unity/Hub/Editor/6000.6.6f1/PlaybackEngines/MacStandaloneSupport/UnityEditor.OSXStandalone.Extensions.dll
+Register platform support module: /Applications/Unity/Hub/Editor/6000.6.6f1/PlaybackEngines/AndroidPlayer/UnityEditor.Android.Extensions.dll
+Registered in 0.024178 seconds.
+Native extension for Android target not found
+Native extension for OSXStandalone target not found
+Native extension for WebGL target not found
+Package Manager log level set to [2]
+ScheduleIndexationOnStartup MainProcess:False IndexOnStartup:True
+Scripting: successfully reloaded assembly
+- Finished resetting the current domain, in  9.117 seconds
+Domain Reload Profiling: 13290ms
+	BeginReloadAssembly (1043ms)
+		CreateAndSetChildDomain (23ms)
+	RebuildCommonClasses (26ms)
+	RebuildNativeTypeToScriptingClass (162ms)
+	initialDomainReloadingComplete (758ms)
+	LoadAllAssembliesAndSetupDomain (2178ms)
+		LoadAssemblies (1055ms)
+		TypeCache.Refresh (1513ms)
+			TypeCache.ScanAssembly (1423ms)
+		AnalyzeDomain (6ms)
+			BuildScriptInfoCaches (3ms)
+	FinalizeReload (9123ms)
+		SetupLoadedEditorAssemblies (0ms)
+			LogAssemblyErrors (8ms)
+			InitializePlatformSupportModulesInManaged (57ms)
+			BeforeProcessingInitializeOnLoad (1030ms)
+			ProcessInitializeOnLoadAttributes (1031ms)
+			ProcessInitializeOnLoadMethodAttributes (5832ms)
+			EditorAssembliesLoaded (4ms)
+[Licensing::Client] Successfully resolved entitlement details
+[Licensing::Client] Successfully resolved entitlement details
+Application.AssetDatabase Initial Refresh Start
+[Package Manager] Restoring resolved packages state from cache
+[Licensing::Client] Successfully resolved entitlement details
+[Package Manager] Registered 68 packages:
+  Packages from [https://packages.unity.com]:
+    com.unity.ai.assistant@2.21.0-pre.2 (location: /Users/admin/Downloads/vr ravanhatta/VRRavanhatta/Library/PackageCache/com.unity.ai.assistant@890548b66362)
+    com.unity.ai.inference@2.6.1 (location: /Users/admin/Downloads/vr ravanhatta/VRRavanhatta/Library/PackageCache/com.unity.ai.inference@9a123aee5df7)
+    com.unity.collab-proxy@2.13.6 (location: /Users/admin/Downloads/vr ravanhatta/VRRavanhatta/Library/PackageCache/com.unity.collab-proxy@4628d2ba6ea4)
+    com.unity.ide.rider@3.0.40 (location: /Users/admin/Downloads/vr ravanhatta/VRRavanhatta/Library/PackageCache/com.unity.ide.rider@e4950c6d131b)
+    com.unity.ide.visualstudio@2.0.28 (location: /Users/admin/Downloads/vr ravanhatta/VRRavanhatta/Library/PackageCache/com.unity.ide.visualstudio@b5edea5f33f4)
+    com.unity.inputsystem@1.20.0 (location: /Users/admin/Downloads/vr ravanhatta/VRRavanhatta/Library/PackageCache/com.unity.inputsystem@7a4e1a2a8194)
+    com.unity.xr.management@4.7.0 (location: /Users/admin/Downloads/vr ravanhatta/VRRavanhatta/Library/PackageCache/com.unity.xr.management@2ad85c7dd480)
+    com.unity.xr.oculus@4.5.5 (location: /Users/admin/Downloads/vr ravanhatta/VRRavanhatta/Library/PackageCache/com.unity.xr.oculus@bd9286b5058f)
+    com.unity.pipeline@1.0.0 (location: /Users/admin/Downloads/vr ravanhatta/VRRavanhatta/Library/PackageCache/com.unity.pipeline@178b93997022)
+    com.unity.nuget.mono-cecil@1.11.6 (location: /Users/admin/Downloads/vr ravanhatta/VRRavanhatta/Library/PackageCache/com.unity.nuget.mono-cecil@ecb9724e46ff)
+    com.unity.nuget.newtonsoft-json@3.2.2 (location: /Users/admin/Downloads/vr ravanhatta/VRRavanhatta/Library/PackageCache/com.unity.nuget.newtonsoft-json@4dfd81071c64)
+    com.unity.xr.core-utils@2.6.0 (location: /Users/admin/Downloads/vr ravanhatta/VRRavanhatta/Library/PackageCache/com.unity.xr.core-utils@a8b900321199)
+    com.unity.xr.legacyinputhelpers@3.0.1 (location: /Users/admin/Downloads/vr ravanhatta/VRRavanhatta/Library/PackageCache/com.unity.xr.legacyinputhelpers@3f62d634f63b)
+    com.unity.dt.app-ui@2.2.4 (location: /Users/admin/Downloads/vr ravanhatta/VRRavanhatta/Library/PackageCache/com.unity.dt.app-ui@8606a9847e5b)
+    com.unity.searcher@4.9.5 (location: /Users/admin/Downloads/vr ravanhatta/VRRavanhatta/Library/PackageCache/com.unity.searcher@a463122f2c00)
+    com.unity.profiling.core@1.0.3 (location: /Users/admin/Downloads/vr ravanhatta/VRRavanhatta/Library/PackageCache/com.unity.profiling.core@8a49f7027d06)
+  Built-in packages:
+    com.unity.render-pipelines.universal@17.6.0 (location: /Users/admin/Downloads/vr ravanhatta/VRRavanhatta/Library/PackageCache/com.unity.render-pipelines.universal@9b1eb8be54e0)
+    com.unity.ugui@2.6.0 (location: /Users/admin/Downloads/vr ravanhatta/VRRavanhatta/Library/PackageCache/com.unity.ugui@0b1771797efc)
+    com.unity.modules.accessibility@1.0.0 (location: /Users/admin/Downloads/vr ravanhatta/VRRavanhatta/Library/PackageCache/com.unity.modules.accessibility)
+    com.unity.modules.adaptiveperformance@1.0.0 (location: /Users/admin/Downloads/vr ravanhatta/VRRavanhatta/Library/PackageCache/com.unity.modules.adaptiveperformance)
+    com.unity.modules.ai@1.0.0 (location: /Users/admin/Downloads/vr ravanhatta/VRRavanhatta/Library/PackageCache/com.unity.modules.ai)
+    com.unity.modules.androidjni@1.0.0 (location: /Users/admin/Downloads/vr ravanhatta/VRRavanhatta/Library/PackageCache/com.unity.modules.androidjni)
+    com.unity.modules.animation@1.0.0 (location: /Users/admin/Downloads/vr ravanhatta/VRRavanhatta/Library/PackageCache/com.unity.modules.animation)
+    com.unity.modules.assetbundle@1.0.0 (location: /Users/admin/Downloads/vr ravanhatta/VRRavanhatta/Library/PackageCache/com.unity.modules.assetbundle)
+    com.unity.modules.audio@1.0.0 (location: /Users/admin/Downloads/vr ravanhatta/VRRavanhatta/Library/PackageCache/com.unity.modules.audio)
+    com.unity.modules.cloth@1.0.0 (location: /Users/admin/Downloads/vr ravanhatta/VRRavanhatta/Library/PackageCache/com.unity.modules.cloth)
+    com.unity.modules.director@1.0.0 (location: /Users/admin/Downloads/vr ravanhatta/VRRavanhatta/Library/PackageCache/com.unity.modules.director)
+    com.unity.modules.imageconversion@1.0.0 (location: /Users/admin/Downloads/vr ravanhatta/VRRavanhatta/Library/PackageCache/com.unity.modules.imageconversion)
+    com.unity.modules.imgui@1.0.0 (location: /Users/admin/Downloads/vr ravanhatta/VRRavanhatta/Library/PackageCache/com.unity.modules.imgui)
+    com.unity.modules.jsonserialize@1.0.0 (location: /Users/admin/Downloads/vr ravanhatta/VRRavanhatta/Library/PackageCache/com.unity.modules.jsonserialize)
+    com.unity.modules.particlesystem@1.0.0 (location: /Users/admin/Downloads/vr ravanhatta/VRRavanhatta/Library/PackageCache/com.unity.modules.particlesystem)
+    com.unity.modules.physics@1.0.0 (location: /Users/admin/Downloads/vr ravanhatta/VRRavanhatta/Library/PackageCache/com.unity.modules.physics)
+    com.unity.modules.physics2d@1.0.0 (location: /Users/admin/Downloads/vr ravanhatta/VRRavanhatta/Library/PackageCache/com.unity.modules.physics2d)
+    com.unity.modules.physicscore2d@1.0.0 (location: /Users/admin/Downloads/vr ravanhatta/VRRavanhatta/Library/PackageCache/com.unity.modules.physicscore2d)
+    com.unity.modules.screencapture@1.0.0 (location: /Users/admin/Downloads/vr ravanhatta/VRRavanhatta/Library/PackageCache/com.unity.modules.screencapture)
+    com.unity.modules.terrain@1.0.0 (location: /Users/admin/Downloads/vr ravanhatta/VRRavanhatta/Library/PackageCache/com.unity.modules.terrain)
+    com.unity.modules.terrainphysics@1.0.0 (location: /Users/admin/Downloads/vr ravanhatta/VRRavanhatta/Library/PackageCache/com.unity.modules.terrainphysics)
+    com.unity.modules.tetgen@1.0.0 (location: /Users/admin/Downloads/vr ravanhatta/VRRavanhatta/Library/PackageCache/com.unity.modules.tetgen)
+    com.unity.modules.tilemap@1.0.0 (location: /Users/admin/Downloads/vr ravanhatta/VRRavanhatta/Library/PackageCache/com.unity.modules.tilemap)
+    com.unity.modules.timelinefoundation@1.0.0 (location: /Users/admin/Downloads/vr ravanhatta/VRRavanhatta/Library/PackageCache/com.unity.modules.timelinefoundation)
+    com.unity.modules.ui@1.0.0 (location: /Users/admin/Downloads/vr ravanhatta/VRRavanhatta/Library/PackageCache/com.unity.modules.ui)
+    com.unity.modules.uielements@1.0.0 (location: /Users/admin/Downloads/vr ravanhatta/VRRavanhatta/Library/PackageCache/com.unity.modules.uielements)
+    com.unity.modules.umbra@1.0.0 (location: /Users/admin/Downloads/vr ravanhatta/VRRavanhatta/Library/PackageCache/com.unity.modules.umbra)
+    com.unity.modules.unityanalytics@1.0.0 (location: /Users/admin/Downloads/vr ravanhatta/VRRavanhatta/Library/PackageCache/com.unity.modules.unityanalytics)
+    com.unity.modules.unitywebrequest@1.0.0 (location: /Users/admin/Downloads/vr ravanhatta/VRRavanhatta/Library/PackageCache/com.unity.modules.unitywebrequest)
+    com.unity.modules.unitywebrequestassetbundle@1.0.0 (location: /Users/admin/Downloads/vr ravanhatta/VRRavanhatta/Library/PackageCache/com.unity.modules.unitywebrequestassetbundle)
+    com.unity.modules.unitywebrequestaudio@1.0.0 (location: /Users/admin/Downloads/vr ravanhatta/VRRavanhatta/Library/PackageCache/com.unity.modules.unitywebrequestaudio)
+    com.unity.modules.unitywebrequesttexture@1.0.0 (location: /Users/admin/Downloads/vr ravanhatta/VRRavanhatta/Library/PackageCache/com.unity.modules.unitywebrequesttexture)
+    com.unity.modules.unitywebrequestwww@1.0.0 (location: /Users/admin/Downloads/vr ravanhatta/VRRavanhatta/Library/PackageCache/com.unity.modules.unitywebrequestwww)
+    com.unity.modules.vectorgraphics@1.0.0 (location: /Users/admin/Downloads/vr ravanhatta/VRRavanhatta/Library/PackageCache/com.unity.modules.vectorgraphics)
+    com.unity.modules.vehicles@1.0.0 (location: /Users/admin/Downloads/vr ravanhatta/VRRavanhatta/Library/PackageCache/com.unity.modules.vehicles)
+    com.unity.modules.video@1.0.0 (location: /Users/admin/Downloads/vr ravanhatta/VRRavanhatta/Library/PackageCache/com.unity.modules.video)
+    com.unity.modules.wind@1.0.0 (location: /Users/admin/Downloads/vr ravanhatta/VRRavanhatta/Library/PackageCache/com.unity.modules.wind)
+    com.unity.modules.xr@1.0.0 (location: /Users/admin/Downloads/vr ravanhatta/VRRavanhatta/Library/PackageCache/com.unity.modules.xr)
+    com.unity.test-framework@1.8.0 (location: /Users/admin/Downloads/vr ravanhatta/VRRavanhatta/Library/PackageCache/com.unity.test-framework@80f691d4262b)
+    com.unity.modules.subsystems@1.0.0 (location: /Users/admin/Downloads/vr ravanhatta/VRRavanhatta/Library/PackageCache/com.unity.modules.subsystems)
+    com.unity.modules.hierarchycore@1.0.0 (location: /Users/admin/Downloads/vr ravanhatta/VRRavanhatta/Library/PackageCache/com.unity.modules.hierarchycore)
+    com.unity.render-pipelines.core@17.6.0 (location: /Users/admin/Downloads/vr ravanhatta/VRRavanhatta/Library/PackageCache/com.unity.render-pipelines.core@e18bd88df4e3)
+    com.unity.shadergraph@17.6.0 (location: /Users/admin/Downloads/vr ravanhatta/VRRavanhatta/Library/PackageCache/com.unity.shadergraph@0de771837e0e)
+    com.unity.render-pipelines.universal-config@17.6.0 (location: /Users/admin/Downloads/vr ravanhatta/VRRavanhatta/Library/PackageCache/com.unity.render-pipelines.universal-config@561422b74439)
+    com.unity.ext.nunit@2.1.0 (location: /Users/admin/Downloads/vr ravanhatta/VRRavanhatta/Library/PackageCache/com.unity.ext.nunit@0198eae3b53e)
+    com.unity.burst@2.0.0 (location: /Users/admin/Downloads/vr ravanhatta/VRRavanhatta/Library/PackageCache/com.unity.burst@626e66ab421b)
+    com.unity.collections@6.6.0 (location: /Users/admin/Downloads/vr ravanhatta/VRRavanhatta/Library/PackageCache/com.unity.collections@10fff0607388)
+    com.unity.2d.sprite@1.0.0 (location: /Users/admin/Downloads/vr ravanhatta/VRRavanhatta/Library/PackageCache/com.unity.2d.sprite@752945c75a6f)
+    com.unity.mathematics@1.4.0 (location: /Users/admin/Downloads/vr ravanhatta/VRRavanhatta/Library/PackageCache/com.unity.mathematics@8306a64d0cd6)
+    com.unity.graph-authoring@1.0.0 (location: /Users/admin/Downloads/vr ravanhatta/VRRavanhatta/Library/PackageCache/com.unity.graph-authoring@cfd2588851ee)
+    com.unity.test-framework.performance@6.6.0 (location: /Users/admin/Downloads/vr ravanhatta/VRRavanhatta/Library/PackageCache/com.unity.test-framework.performance@54c5bd86aedb)
+  Git packages:
+    com.coplaydev.unity-mcp@https://github.com/CoplayDev/unity-mcp.git?path=/MCPForUnity#main (location: /Users/admin/Downloads/vr ravanhatta/VRRavanhatta/Library/PackageCache/com.coplaydev.unity-mcp@4384f8b518e8)
+[Package Manager] com.unity.xr.oculus is deprecated: This package is no longer supported on this editor version.
+[Subsystems] Looking for new subsystems at path /Users/admin/Downloads/vr ravanhatta/VRRavanhatta/Library/PackageCache/com.unity.xr.oculus@bd9286b5058f
+[Subsystems] Novel subsystem found at Library/PackageCache/com.unity.xr.oculus@bd9286b5058f/Runtime/UnitySubsystemsManifest.json
+[Subsystems] Discovering subsystems at path /Applications/Unity/Hub/Editor/6000.6.6f1/Unity.app/Contents/Resources/UnitySubsystems
+[Subsystems] Discovering subsystems at path /Users/admin/Downloads/vr ravanhatta/VRRavanhatta/Assets
+[Subsystems] Discovering subsystems at path /Users/admin/Downloads/vr ravanhatta/VRRavanhatta/Library/PackageCache/com.unity.xr.oculus@bd9286b5058f
+[Subsystems] No descriptors matched for  examples in Library/PackageCache/com.unity.xr.oculus@bd9286b5058f/Runtime/UnitySubsystemsManifest.json.
+[Subsystems] 1 'inputs' descriptors matched in Library/PackageCache/com.unity.xr.oculus@bd9286b5058f/Runtime/UnitySubsystemsManifest.json
+[Subsystems] 1 'displays' descriptors matched in Library/PackageCache/com.unity.xr.oculus@bd9286b5058f/Runtime/UnitySubsystemsManifest.json
+[Subsystems] No descriptors matched for  meshings in Library/PackageCache/com.unity.xr.oculus@bd9286b5058f/Runtime/UnitySubsystemsManifest.json.
+[Package Manager] Done registering packages in 0.05 seconds
+[ScriptCompilation] Requested script compilation because: AssetDatabase observed changes in script compilation related files
+Starting: /Applications/Unity/Hub/Editor/6000.6.6f1/Unity.app/Contents/Resources/BuildPipeline/bee_backend --ipc --defer-dag-verification --dagfile="Library/Bee/1300b0aE.dag" --continue-on-failure --profile="Library/Bee/backend1.traceevents" ScriptAssemblies
+WorkingDir: /Users/admin/Downloads/vr ravanhatta/VRRavanhatta
+DisplayProgressbar: Compiling Scripts
+warn: Unity.ILPP.Runner.PostProcessingAssemblyLoadContext[0]
+      Assembly system.runtime.interopservices.windowsruntime has duplicate hint path. Ignoring "/Applications/Unity/Hub/Editor/6000.6.6f1/Unity.app/Contents/Resources/Scripting/NetStandard/Extensions/2.0.0/System.Runtime.InteropServices.WindowsRuntime.dll" in favor of "/Applications/Unity/Hub/Editor/6000.6.6f1/Unity.app/Contents/Resources/Scripting/UnityReferenceAssemblies/unity-4.8-api/Facades/System.Runtime.InteropServices.WindowsRuntime.dll"
+warn: Unity.ILPP.Runner.PostProcessingAssemblyLoadContext[0]
+      Assembly system.componentmodel.composition has duplicate hint path. Ignoring "/Applications/Unity/Hub/Editor/6000.6.6f1/Unity.app/Contents/Resources/Scripting/NetStandard/compat/2.1.0/shims/netfx/System.ComponentModel.Composition.dll" in favor of "/Applications/Unity/Hub/Editor/6000.6.6f1/Unity.app/Contents/Resources/Scripting/UnityReferenceAssemblies/unity-4.8-api/System.ComponentModel.Composition.dll"
+ExitCode: 0 Duration: 11s
+[1120/1519  1s] ILPP-Configuration Library/ilpp-configuration.nevergeneratedoutput
+[BUSY       6s] Csc Library/Bee/artifacts/1300b0aE.dag/Assembly-CSharp.dll (+2 others)
+[1511/1519  6s] Csc Library/Bee/artifacts/1300b0aE.dag/Assembly-CSharp.dll (+2 others)
+Assets/Scripts/RavanhattaVRSceneBuilder.cs(777,58): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+Assets/Scripts/RavanhattaVRSceneBuilder.cs(777,33): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+Assets/Scripts/GajBowController.cs(199,22): warning CS0414: The field 'GajBowController._moveUsedLeftHand' is assigned but its value is never used
+[1512/1519  2s] Csc Library/Bee/artifacts/1300b0aE.dag/Assembly-CSharp-Editor.dll (+2 others)
+[1513/1519  2s] ILPostProcess Library/Bee/artifacts/1300b0aE.dag/post-processed/Assembly-CSharp.dll (+pdb)
+Processing assembly Library/Bee/artifacts/1300b0aE.dag/Assembly-CSharp.dll, with 158 defines and 387 references
+processors: Unity.Jobs.CodeGen.JobsILPostProcessor, Unity.Pipeline.CodeGen.MethodReloadInPlaceILPostProcessor, zzzUnity.Burst.CodeGen.BurstILPostProcessor
+1 processor(s) skipped this assembly
+running Unity.Jobs.CodeGen.JobsILPostProcessor
+running Unity.Pipeline.CodeGen.MethodReloadInPlaceILPostProcessor
+[1514/1519  0s] CopyFiles Library/ScriptAssemblies/Assembly-CSharp.dll
+[1515/1519  0s] CopyFiles Library/ScriptAssemblies/Assembly-CSharp.pdb
+[1516/1519  0s] ILPostProcess Library/Bee/artifacts/1300b0aE.dag/post-processed/Assembly-CSharp-Editor.dll (+pdb)
+Processing assembly Library/Bee/artifacts/1300b0aE.dag/Assembly-CSharp-Editor.dll, with 156 defines and 412 references
+processors: Unity.Jobs.CodeGen.JobsILPostProcessor, Unity.Pipeline.CodeGen.MethodReloadInPlaceILPostProcessor, zzzUnity.Burst.CodeGen.BurstILPostProcessor
+1 processor(s) skipped this assembly
+running Unity.Jobs.CodeGen.JobsILPostProcessor
+running Unity.Pipeline.CodeGen.MethodReloadInPlaceILPostProcessor
+[1517/1519  0s] CopyFiles Library/ScriptAssemblies/Assembly-CSharp-Editor.dll
+[1518/1519  0s] CopyFiles Library/ScriptAssemblies/Assembly-CSharp-Editor.pdb
+*** Tundra build success (11.45 seconds), 9 items updated, 1519 evaluated
+Assets/Scripts/RavanhattaVRSceneBuilder.cs(777,58): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+Assets/Scripts/RavanhattaVRSceneBuilder.cs(777,33): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+Assets/Scripts/GajBowController.cs(199,22): warning CS0414: The field 'GajBowController._moveUsedLeftHand' is assigned but its value is never used
+AssetDatabase: script compilation time: 16.305159s
+Total cache size 267401613
+Total cache size after purge 267401613, took 00:00:01.3488891
+Begin MonoManager ReloadAssembly
+Symbol file LoadedFromMemory is not a mono symbol file
+Symbol file LoadedFromMemory is not a mono symbol file
+'Packages/com.unity.render-pipelines.core/Editor/Deprecated.cs' contains partial class of Unity.Object, exactly 1 of the partial classes needs to be in a file with the same filename. This is to know the one that can be referenced from ie. GameObjects
+'Packages/com.unity.render-pipelines.core/Editor/Deprecated.cs' contains partial class of Unity.Object, exactly 1 of the partial classes needs to be in a file with the same filename. This is to know the one that can be referenced from ie. GameObjects
+Refreshing native plugins compatible for Editor in 40.49 ms, found 5 plugins.
+WARNING: RGBA Compressed ASTC6X6 UNorm format is not supported, decompressing texture
+WARNING: RGBA Compressed ASTC6X6 sRGB format is not supported, decompressing texture
+Native extension for Android target not found
+Native extension for OSXStandalone target not found
+Native extension for WebGL target not found
+[Licensing::Client] Successfully resolved entitlement details
+Refreshing native plugins compatible for Editor in 90.22 ms, found 5 plugins.
+Start HTTP server: port:7800
+Pipeline: Descriptor written to /Users/admin/Downloads/vr ravanhatta/VRRavanhatta/Library/Pipeline/.unity-pipeline-port
+[Licensing::Client] Error: Code 404 while processing request (status: Found 0 entitlement groups and 0 free entitlements matching requested entitlement ids)
+[Licensing::Client] Error: Code 404 while processing request (status: Found 0 entitlement groups and 0 free entitlements matching requested entitlement ids)
+[Licensing::Client] Error: Code 404 while processing request (status: Found 0 entitlement groups and 0 free entitlements matching requested entitlement ids)
+ScheduleIndexationOnStartup MainProcess:True IndexOnStartup:True
+Scripting: successfully reloaded assembly
+- Finished resetting the current domain, in 26.992 seconds
+Domain Reload Profiling: 40301ms
+	BeginReloadAssembly (1679ms)
+		DisableScriptedObjects (151ms)
+		CreateAndSetChildDomain (296ms)
+	RebuildCommonClasses (64ms)
+	RebuildNativeTypeToScriptingClass (139ms)
+	initialDomainReloadingComplete (745ms)
+	LoadAllAssembliesAndSetupDomain (10671ms)
+		LoadAssemblies (4279ms)
+		TypeCache.Refresh (4436ms)
+			TypeCache.ScanAssembly (4152ms)
+		AnalyzeDomain (838ms)
+			BuildScriptInfoCaches (796ms)
+			ResolveRequiredComponents (30ms)
+	FinalizeReload (27003ms)
+		SetupLoadedEditorAssemblies (0ms)
+			LogAssemblyErrors (14ms)
+			InitializePlatformSupportModulesInManaged (63ms)
+			BeforeProcessingInitializeOnLoad (2196ms)
+			ProcessInitializeOnLoadAttributes (16804ms)
+			ProcessInitializeOnLoadMethodAttributes (3513ms)
+			AfterProcessingInitializeOnLoad (15ms)
+			EditorAssembliesLoaded (18ms)
+		AwakeInstancesAfterBackupRestoration (196ms)
+Starting new worker id: 0 with log in /Users/admin/Downloads/vr ravanhatta/VRRavanhatta/Logs/AssetImportWorkerHW0.log
+Refreshing native plugins compatible for Editor in 154.67 ms, found 5 plugins.
+Preloading 3 native plugins for Editor in 219.16 ms.
+
+Asset Pipeline Refresh (id=acc9357b416b5430abe8caba32f14887): Total: 83.445 seconds - Initiated by InitialRefreshV2(ForceSynchronousImport)
+	(Values over 0.05ms)
+	Summary:
+		Imports: total=0 (actual=0, local cache=0, cache server=0)
+		Asset DB Process Time: managed=0 ms, native=39591 ms
+		Asset DB Callback time: managed=11283 ms, native=1851 ms
+		Scripting: domain reloads=1, domain reload time=13931 ms, compile time=16327 ms, other=458 ms
+		Project Asset Count: scripts=2109, non-scripts=5232
+		Asset File Changes: new=0, changed=4, moved=0, deleted=0
+		Scan Filter Count: 1
+	InvokeCustomDependenciesCallbacks: 0.176ms
+	InvokePackagesCallback: 76.261ms
+	ApplyChangesToAssetFolders: 3.550ms
+	Scan: 8228.589ms
+	Collect global state as custom dependencies: 153.336ms
+	OnSourceAssetsModified: 2.174ms
+	CategorizeScriptCompilationAssets: 355.833ms
+	ProcessAssetsWithTransientArtifactChanges: 759.894ms
+	CategorizeAssets: 1199.396ms
+	CompileScripts: 16326.521ms
+	ImportOutOfDateAssets: 27271.561ms (27154.619ms without children)
+		ReloadNativeAssets: 0.187ms
+		UnloadImportedAssets: 73.295ms
+		EnsureUptoDateAssetsAreRegisteredWithGuidPM: 10.749ms
+		ImportSchedulerStart: 32.766ms
+	PostProcessAllAssets: 12604.869ms
+		VCAutoAddAssetPostprocess 1312.203ms
+		XRBuildSystem.XRAssetImported 4.282ms
+		PostProcessCallbackCreateDeferredMaterials 0.577ms
+		ShaderAssetModifiedCallback 0.078ms
+		AssemblyValidation.PostprocessAllAssets 0.052ms
+		MonoPostProcessAllAssets: 11281.624ms
+			AssetPostprocessor.OnPostprocessAllAssets 2740.504ms
+			AssetReferenceReimportMonitor.OnPostprocessAllAssets 2038.010ms
+			StyleCatalogPostProcessor.OnPostprocessAllAssets 935.856ms
+			AssetCallbacks.OnPostprocessAllAssets 273.011ms
+			UniversalRenderPipelineGlobalSettingsPostprocessor.OnPostprocessAllAssets 246.180ms
+			BuilderAssetPostprocessor.OnPostprocessAllAssets 166.877ms
+			WindowAssetPostprocessingWatcher.OnPostprocessAllAssets 93.427ms
+			SpeedTree9Postprocessor.OnPostprocessAllAssets 57.563ms
+			SpriteSlicePostprocessor.OnPostprocessAllAssets 34.505ms
+			AssetChangeDetector.OnPostprocessAllAssets 34.112ms
+			SpeedTreePostProcessor.OnPostprocessAllAssets 28.859ms
+			ShaderReflectionAssetPostProcessor.OnPostprocessAllAssets 27.008ms
+			ShaderGraphAssetPostProcessor.OnPostprocessAllAssets 20.856ms
+			AssetChangedListener.OnPostprocessAllAssets 20.564ms
+			RetainedModeAssetPostprocessor.OnPostprocessAllAssets 18.761ms
+			GraphRefreshPostprocessor.OnPostprocessAllAssets 18.048ms
+			ReferencedClipsPostProcessor.OnPostprocessAllAssets 15.953ms
+			InputActionAssetPostprocessor.OnPostprocessAllAssets 13.691ms
+			ArtifactBrowserPostProcessor.OnPostprocessAllAssets 10.556ms
+			TextAssetPostProcessor.OnPostprocessAllAssets 9.380ms
+			UVCSAssetPostprocessor.OnPostprocessAllAssets 9.046ms
+			EditModeScopePostprocessor.OnPostprocessAllAssets 8.494ms
+			RenderPipelineGlobalSettingsPostprocessor.OnPostprocessAllAssets 8.430ms
+			PostProcessor.OnPostprocessAllAssets 7.702ms
+			SpriteEditorTexturePostprocessor.OnPostprocessAllAssets 6.987ms
+			MaterialPostprocessor.OnPostprocessAllAssets 6.436ms
+			ModelAssetProcessor.OnPostprocessAllAssets 5.850ms
+			TMPro_TexturePostProcessor.OnPostprocessAllAssets 4.952ms
+			InputActionJsonNameModifierAssetProcessor.OnPostprocessAllAssets 3.367ms
+			TerrainToolbarOverlayPostProcessor.OnPostprocessAllAssets 3.123ms
+			AudioMixerPostprocessor.OnPostprocessAllAssets 2.983ms
+			SkillsProjectAssetPostprocessor.OnPostprocessAllAssets 2.921ms
+			AssetEvents.OnPostprocessAllAssets 2.558ms
+			ConfigAssetsTracker.OnPostprocessAllAssets 2.083ms
+			ProjectSettingsPostprocessor.OnPostprocessAllAssets 1.952ms
+			AssetReloadNotifier.OnPostprocessAllAssets 1.895ms
+			AssetDatabaseCallbacks.OnPostprocessAllAssets 1.880ms
+			ThemePostprocessor.OnPostprocessAllAssets 1.619ms
+			ScenarioDriftAssetsTracker.OnPostprocessAllAssets 1.230ms
+			SyncVS.PostprocessSyncProject 1.190ms
+			AudioContainerPostProcessor.OnPostprocessAllAssets 0.832ms
+			TrackSelectedAssetsProcessor.OnPostprocessAllAssets 0.602ms
+	PostAssetChangesProfiler: 463.353ms
+	UnloadStreamsBegin: 30.464ms
+	PersistCurrentRevisions: 3.970ms
+	GenerateScriptTypeHashes: 39.743ms
+	GenerateScriptTypeSerializationHashes: 62.081ms
+	Untracked: 15947.916ms
+
+Application.AssetDatabase Initial Refresh End
+Shader Hidden/ChartRasterizerHardware is not supported: GPU does not support conservative rasterization
+Launching external process: /Applications/Unity/Hub/Editor/6000.6.6f1/Unity.app/Contents/Helpers/UnityShaderCompiler
+Launched and connected shader compiler UnityShaderCompiler after 0.37 seconds
+WARNING: RGBA Compressed ASTC6X6 UNorm format is not supported, decompressing texture
+WARNING: RGBA Compressed ASTC6X6 sRGB format is not supported, decompressing texture
+Shader Hidden/ChartRasterizerHardware is not supported: GPU does not support conservative rasterization
+Scanning for USB devices : 7.692ms
+Initializing Unity extensions:
+[MODES] ModeService[none].Initialize
+[MODES] ModeService[none].LoadModes
+[MODES] Loading mode Default (0) for mode-current-id-VR Ravanhatta
+2026-12-02 12:47:48.623 Unity[14242:154500] NSEventModifierFlagFunction specified to -setKeyEquivalentModifierMask: for item <NSMenuItem: 0x600000da9960 SDF, ke='Command-F12'>, but is only supported for system-provided menu items; will not be used
+Unloading 74 Unused Serialized files (Serialized files now loaded: 0)
+Curl error 60: Cert verify failed. Certificate is not correctly signed by a trusted CA. UnityTls error code: 7
+Curl error 60: Cert verify failed. Certificate is not correctly signed by a trusted CA. UnityTls error code: 7
+Unloading 9319 unused Assets / (22.5 MB). Loaded Objects now: 10371.
+Memory consumption went from 322.3 MB to 299.8 MB.
+Total: 522.112692 ms (FindLiveObjects: 9.804197 ms CreateObjectMapping: 4.462985 ms MarkObjects: 444.600804 ms  DeleteObjects: 61.723009 ms)
+
+[Licensing::Client] Successfully resolved entitlement details
+2026-12-02 12:47:52.368 Unity[14242:154500] NSEventModifierFlagFunction specified to -setKeyEquivalentModifierMask: for item <NSMenuItem: 0x600000d9f100 SDF, ke='Command-F12'>, but is only supported for system-provided menu items; will not be used
+[ShivTandavRender] Starting mode=both, angle=auto, res=1280x720@24fps, duration=2.00s (48 frames), encoder=videotoolbox, ffmpeg=/Users/admin/.local/bin/ffmpeg
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at /Users/bokken/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:23)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+RenderShivTandavSimulation:ExecuteRender () (at Assets/Editor/RenderShivTandavSimulation.cs:110)
+RenderShivTandavSimulation:RunBatch () (at Assets/Editor/RenderShivTandavSimulation.cs:58)
+
+(Filename: Assets/Editor/RenderShivTandavSimulation.cs Line: 110)
+
+Opening scene 'Assets/Scenes/SampleScene.unity'
+Unloading 1 Unused Serialized files (Serialized files now loaded: 0)
+Loaded scene 'Assets/Scenes/SampleScene.unity'
+	Deserialize:            1681.167 ms
+	Integration:            4486.110 ms
+	Integration of assets:  377.390 ms
+	Thread Wait Time:       -376.610 ms
+	Total Operation Time:   6168.057 ms
+Unloading 3 unused Assets / (0.8 KB). Loaded Objects now: 11129.
+Memory consumption went from 312.6 MB to 312.6 MB.
+Total: 320.811140 ms (FindLiveObjects: 8.564870 ms CreateObjectMapping: 2.139826 ms MarkObjects: 307.922786 ms  DeleteObjects: 0.483339 ms)
+
+WARNING: RGBA Compressed ASTC6X6 sRGB format is not supported, decompressing texture
+WARNING: RGBA Compressed ASTC6X6 sRGB format is not supported, decompressing texture
+WARNING: RGBA Compressed ASTC6X6 sRGB format is not supported, decompressing texture
+WARNING: RGBA Compressed ASTC6X6 sRGB format is not supported, decompressing texture
+WARNING: RGBA Compressed ASTC6X6 sRGB format is not supported, decompressing texture
+WARNING: RGBA Compressed ASTC6X6 sRGB format is not supported, decompressing texture
+WARNING: RGBA Compressed ASTC6X6 sRGB format is not supported, decompressing texture
+WARNING: RGBA Compressed ASTC6X6 sRGB format is not supported, decompressing texture
+WARNING: RGBA Compressed ASTC6X6 sRGB format is not supported, decompressing texture
+WARNING: RGBA Compressed ASTC6X6 sRGB format is not supported, decompressing texture
+WARNING: RGBA Compressed ASTC6X6 sRGB format is not supported, decompressing texture
+WARNING: RGBA Compressed ASTC6X6 sRGB format is not supported, decompressing texture
+WARNING: RGBA Compressed ASTC6X6 sRGB format is not supported, decompressing texture
+WARNING: RGBA Compressed ASTC6X6 sRGB format is not supported, decompressing texture
+WARNING: RGBA Compressed ASTC6X6 sRGB format is not supported, decompressing texture
+WARNING: RGBA Compressed ASTC6X6 sRGB format is not supported, decompressing texture
+WARNING: RGBA Compressed ASTC6X6 sRGB format is not supported, decompressing texture
+[ShivTandavRender] Loaded 262 synced notes from /Users/admin/Downloads/vr ravanhatta/shiv_tandav_timeline.tsv
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at /Users/bokken/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:23)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+RenderShivTandavSimulation:ExecuteRender () (at Assets/Editor/RenderShivTandavSimulation.cs:159)
+RenderShivTandavSimulation:RunBatch () (at Assets/Editor/RenderShivTandavSimulation.cs:58)
+
+(Filename: Assets/Editor/RenderShivTandavSimulation.cs Line: 159)
+
+Your project uses a scriptable render pipeline. You can use Camera.stereoTargetEye only with the built-in renderer.
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at /Users/bokken/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:23)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:LogWarning (object)
+UnityEngine.Camera:set_stereoTargetEye (UnityEngine.StereoTargetEyeMask) (at /Users/bokken/build/output/unity/unity/Runtime/Export/Camera/Camera.bindings.cs:292)
+VRRavanhatta.AvatarCameraRecorder:EnsureRigBuilt () (at Assets/Scripts/AvatarCameraRecorder.cs:139)
+VRRavanhatta.AvatarCameraRecorder:SetCameraAngle (VRRavanhatta.AvatarCamAngle) (at Assets/Scripts/AvatarCameraRecorder.cs:260)
+RenderShivTandavSimulation:ExecuteRender () (at Assets/Editor/RenderShivTandavSimulation.cs:199)
+RenderShivTandavSimulation:RunBatch () (at Assets/Editor/RenderShivTandavSimulation.cs:58)
+
+(Filename: /Users/bokken/build/output/unity/unity/Runtime/Export/Camera/Camera.bindings.cs Line: 292)
+
+Your project uses a scriptable render pipeline. You can use Camera.stereoTargetEye only with the built-in renderer.
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at /Users/bokken/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:23)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:LogWarning (object)
+UnityEngine.Camera:set_stereoTargetEye (UnityEngine.StereoTargetEyeMask) (at /Users/bokken/build/output/unity/unity/Runtime/Export/Camera/Camera.bindings.cs:292)
+RenderShivTandavSimulation:ExecuteRender () (at Assets/Editor/RenderShivTandavSimulation.cs:219)
+RenderShivTandavSimulation:RunBatch () (at Assets/Editor/RenderShivTandavSimulation.cs:58)
+
+(Filename: /Users/bokken/build/output/unity/unity/Runtime/Export/Camera/Camera.bindings.cs Line: 292)
+
+Your project uses a scriptable render pipeline. You can use Camera.stereoTargetEye only with the built-in renderer.
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at /Users/bokken/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:23)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:LogWarning (object)
+UnityEngine.Camera:set_stereoTargetEye (UnityEngine.StereoTargetEyeMask) (at /Users/bokken/build/output/unity/unity/Runtime/Export/Camera/Camera.bindings.cs:292)
+RenderShivTandavSimulation:ExecuteRender () (at Assets/Editor/RenderShivTandavSimulation.cs:231)
+RenderShivTandavSimulation:RunBatch () (at Assets/Editor/RenderShivTandavSimulation.cs:58)
+
+(Filename: /Users/bokken/build/output/unity/unity/Runtime/Export/Camera/Camera.bindings.cs Line: 292)
+
+Worker ready: AssetImportWorkerHW0 0
+Reduced additional punctual light shadows resolution by 2 to make 12 shadow maps fit in the 2048x2048 shadow atlas. To avoid this, increase shadow atlas size, decrease big shadow resolutions, or reduce the number of shadow maps active in the same frame
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at /Users/bokken/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:23)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+UnityEngine.Rendering.Universal.Internal.AdditionalLightsShadowCasterPass:Setup (UnityEngine.Rendering.Universal.UniversalRenderingData,UnityEngine.Rendering.Universal.UniversalCameraData,UnityEngine.Rendering.Universal.UniversalLightData,UnityEngine.Rendering.Universal.UniversalShadowData) (at ./Library/PackageCache/com.unity.render-pipelines.universal@9b1eb8be54e0/Runtime/Passes/AdditionalLightsShadowCasterPass.cs:460)
+UnityEngine.Rendering.Universal.UniversalRenderer:OnBeforeRendering (UnityEngine.Rendering.RenderGraphModule.RenderGraph) (at ./Library/PackageCache/com.unity.render-pipelines.universal@9b1eb8be54e0/Runtime/UniversalRendererRenderGraph.cs:811)
+UnityEngine.Rendering.Universal.UniversalRenderer:OnRecordRenderGraph (UnityEngine.Rendering.RenderGraphModule.RenderGraph,UnityEngine.Rendering.ScriptableRenderContext) (at ./Library/PackageCache/com.unity.render-pipelines.universal@9b1eb8be54e0/Runtime/UniversalRendererRenderGraph.cs:698)
+UnityEngine.Rendering.Universal.ScriptableRenderer:RecordRenderGraph (UnityEngine.Rendering.RenderGraphModule.RenderGraph,UnityEngine.Rendering.ScriptableRenderContext) (at ./Library/PackageCache/com.unity.render-pipelines.universal@9b1eb8be54e0/Runtime/ScriptableRenderer.cs:967)
+UnityEngine.Rendering.Universal.UniversalRenderPipeline:RecordAndExecuteRenderGraph (UnityEngine.Rendering.RenderGraphModule.RenderGraph,UnityEngine.Rendering.ScriptableRenderContext,UnityEngine.Rendering.Universal.ScriptableRenderer,UnityEngine.Rendering.CommandBuffer,UnityEngine.Camera) (at ./Library/PackageCache/com.unity.render-pipelines.universal@9b1eb8be54e0/Runtime/UniversalRenderPipelineRenderGraph.cs:27)
+UnityEngine.Rendering.Universal.UniversalRenderPipeline:RenderSingleCamera (UnityEngine.Rendering.ScriptableRenderContext,UnityEngine.Rendering.Universal.UniversalCameraData) (at ./Library/PackageCache/com.unity.render-pipelines.universal@9b1eb8be54e0/Runtime/UniversalRenderPipeline.cs:1130)
+UnityEngine.Rendering.Universal.UniversalRenderPipeline:RenderCameraStack (UnityEngine.Rendering.ScriptableRenderContext,UnityEngine.Camera,bool) (at ./Library/PackageCache/com.unity.render-pipelines.universal@9b1eb8be54e0/Runtime/UniversalRenderPipeline.cs:1343)
+UnityEngine.Rendering.Universal.UniversalRenderPipeline:RenderCameras (UnityEngine.Rendering.ScriptableRenderContext,System.Collections.Generic.List`1<UnityEngine.Camera>) (at ./Library/PackageCache/com.unity.render-pipelines.universal@9b1eb8be54e0/Runtime/UniversalRenderPipeline.cs:657)
+UnityEngine.Rendering.Universal.UniversalRenderPipeline:Render (UnityEngine.Rendering.ScriptableRenderContext,System.Collections.Generic.List`1<UnityEngine.Camera>) (at ./Library/PackageCache/com.unity.render-pipelines.universal@9b1eb8be54e0/Runtime/UniversalRenderPipeline.cs:599)
+UnityEngine.Rendering.RenderPipeline:InternalRender (UnityEngine.Rendering.ScriptableRenderContext,System.Collections.Generic.List`1<UnityEngine.Camera>) (at /Users/bokken/build/output/unity/unity/Runtime/Export/RenderPipeline/RenderPipeline.cs:58)
+UnityEngine.Rendering.RenderPipelineManager:DoRenderLoop_Internal (UnityEngine.Rendering.RenderPipelineAsset,intptr,object,Unity.Collections.LowLevel.Unsafe.AtomicSafetyHandle) (at /Users/bokken/build/output/unity/unity/Runtime/Export/RenderPipeline/RenderPipelineManager.cs:159)
+UnityEngine.Camera:Render ()
+RenderShivTandavSimulation:RenderCameraFrame (UnityEngine.Camera,UnityEngine.RenderTexture,UnityEngine.Texture2D,int,int,RenderShivTandavSimulation/FfmpegPipe) (at Assets/Editor/RenderShivTandavSimulation.cs:410)
+RenderShivTandavSimulation:ExecuteRender () (at Assets/Editor/RenderShivTandavSimulation.cs:287)
+RenderShivTandavSimulation:RunBatch () (at Assets/Editor/RenderShivTandavSimulation.cs:58)
+
+(Filename: ./Library/PackageCache/com.unity.render-pipelines.universal@9b1eb8be54e0/Runtime/Passes/AdditionalLightsShadowCasterPass.cs Line: 460)
+
+Reduced additional punctual light shadows resolution by 2 to make 12 shadow maps fit in the 2048x2048 shadow atlas. To avoid this, increase shadow atlas size, decrease big shadow resolutions, or reduce the number of shadow maps active in the same frame
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at /Users/bokken/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:23)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+UnityEngine.Rendering.Universal.Internal.AdditionalLightsShadowCasterPass:Setup (UnityEngine.Rendering.Universal.UniversalRenderingData,UnityEngine.Rendering.Universal.UniversalCameraData,UnityEngine.Rendering.Universal.UniversalLightData,UnityEngine.Rendering.Universal.UniversalShadowData) (at ./Library/PackageCache/com.unity.render-pipelines.universal@9b1eb8be54e0/Runtime/Passes/AdditionalLightsShadowCasterPass.cs:460)
+UnityEngine.Rendering.Universal.UniversalRenderer:OnBeforeRendering (UnityEngine.Rendering.RenderGraphModule.RenderGraph) (at ./Library/PackageCache/com.unity.render-pipelines.universal@9b1eb8be54e0/Runtime/UniversalRendererRenderGraph.cs:811)
+UnityEngine.Rendering.Universal.UniversalRenderer:OnRecordRenderGraph (UnityEngine.Rendering.RenderGraphModule.RenderGraph,UnityEngine.Rendering.ScriptableRenderContext) (at ./Library/PackageCache/com.unity.render-pipelines.universal@9b1eb8be54e0/Runtime/UniversalRendererRenderGraph.cs:698)
+UnityEngine.Rendering.Universal.ScriptableRenderer:RecordRenderGraph (UnityEngine.Rendering.RenderGraphModule.RenderGraph,UnityEngine.Rendering.ScriptableRenderContext) (at ./Library/PackageCache/com.unity.render-pipelines.universal@9b1eb8be54e0/Runtime/ScriptableRenderer.cs:967)
+UnityEngine.Rendering.Universal.UniversalRenderPipeline:RecordAndExecuteRenderGraph (UnityEngine.Rendering.RenderGraphModule.RenderGraph,UnityEngine.Rendering.ScriptableRenderContext,UnityEngine.Rendering.Universal.ScriptableRenderer,UnityEngine.Rendering.CommandBuffer,UnityEngine.Camera) (at ./Library/PackageCache/com.unity.render-pipelines.universal@9b1eb8be54e0/Runtime/UniversalRenderPipelineRenderGraph.cs:27)
+UnityEngine.Rendering.Universal.UniversalRenderPipeline:RenderSingleCamera (UnityEngine.Rendering.ScriptableRenderContext,UnityEngine.Rendering.Universal.UniversalCameraData) (at ./Library/PackageCache/com.unity.render-pipelines.universal@9b1eb8be54e0/Runtime/UniversalRenderPipeline.cs:1130)
+UnityEngine.Rendering.Universal.UniversalRenderPipeline:RenderCameraStack (UnityEngine.Rendering.ScriptableRenderContext,UnityEngine.Camera,bool) (at ./Library/PackageCache/com.unity.render-pipelines.universal@9b1eb8be54e0/Runtime/UniversalRenderPipeline.cs:1343)
+UnityEngine.Rendering.Universal.UniversalRenderPipeline:RenderCameras (UnityEngine.Rendering.ScriptableRenderContext,System.Collections.Generic.List`1<UnityEngine.Camera>) (at ./Library/PackageCache/com.unity.render-pipelines.universal@9b1eb8be54e0/Runtime/UniversalRenderPipeline.cs:657)
+UnityEngine.Rendering.Universal.UniversalRenderPipeline:Render (UnityEngine.Rendering.ScriptableRenderContext,System.Collections.Generic.List`1<UnityEngine.Camera>) (at ./Library/PackageCache/com.unity.render-pipelines.universal@9b1eb8be54e0/Runtime/UniversalRenderPipeline.cs:599)
+UnityEngine.Rendering.RenderPipeline:InternalRender (UnityEngine.Rendering.ScriptableRenderContext,System.Collections.Generic.List`1<UnityEngine.Camera>) (at /Users/bokken/build/output/unity/unity/Runtime/Export/RenderPipeline/RenderPipeline.cs:58)
+UnityEngine.Rendering.RenderPipelineManager:DoRenderLoop_Internal (UnityEngine.Rendering.RenderPipelineAsset,intptr,object,Unity.Collections.LowLevel.Unsafe.AtomicSafetyHandle) (at /Users/bokken/build/output/unity/unity/Runtime/Export/RenderPipeline/RenderPipelineManager.cs:159)
+UnityEngine.Camera:Render ()
+RenderShivTandavSimulation:RenderCameraFrame (UnityEngine.Camera,UnityEngine.RenderTexture,UnityEngine.Texture2D,int,int,RenderShivTandavSimulation/FfmpegPipe) (at Assets/Editor/RenderShivTandavSimulation.cs:410)
+RenderShivTandavSimulation:ExecuteRender () (at Assets/Editor/RenderShivTandavSimulation.cs:298)
+RenderShivTandavSimulation:RunBatch () (at Assets/Editor/RenderShivTandavSimulation.cs:58)
+
+(Filename: ./Library/PackageCache/com.unity.render-pipelines.universal@9b1eb8be54e0/Runtime/Passes/AdditionalLightsShadowCasterPass.cs Line: 460)
+
+[ShivTandavRender] Frame 1/48 (0.0s / 2.0s, 2.1%)
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at /Users/bokken/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:23)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+RenderShivTandavSimulation:ExecuteRender () (at Assets/Editor/RenderShivTandavSimulation.cs:309)
+RenderShivTandavSimulation:RunBatch () (at Assets/Editor/RenderShivTandavSimulation.cs:58)
+
+(Filename: Assets/Editor/RenderShivTandavSimulation.cs Line: 309)
+
+[ShivTandavRender] Frame 48/48 (2.0s / 2.0s, 100.0%)
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at /Users/bokken/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:23)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+RenderShivTandavSimulation:ExecuteRender () (at Assets/Editor/RenderShivTandavSimulation.cs:309)
+RenderShivTandavSimulation:RunBatch () (at Assets/Editor/RenderShivTandavSimulation.cs:58)
+
+(Filename: Assets/Editor/RenderShivTandavSimulation.cs Line: 309)
+
+[ShivTandavRender] Finished POV -> /Users/admin/Downloads/vr ravanhatta/qa_shiv_tandav/smoke/shiv_tandav_vr_pov.mp4
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at /Users/bokken/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:23)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+RenderShivTandavSimulation:ExecuteRender () (at Assets/Editor/RenderShivTandavSimulation.cs:330)
+RenderShivTandavSimulation:RunBatch () (at Assets/Editor/RenderShivTandavSimulation.cs:58)
+
+(Filename: Assets/Editor/RenderShivTandavSimulation.cs Line: 330)
+
+[ShivTandavRender] Finished Avatar Cam -> /Users/admin/Downloads/vr ravanhatta/qa_shiv_tandav/smoke/shiv_tandav_avatar_cam.mp4
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace () (at /Users/bokken/build/output/unity/unity/Runtime/Export/Scripting/StackTrace.cs:23)
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+RenderShivTandavSimulation:ExecuteRender () (at Assets/Editor/RenderShivTandavSimulation.cs:331)
+RenderShivTandavSimulation:RunBatch () (at Assets/Editor/RenderShivTandavSimulation.cs:58)
+
+(Filename: Assets/Editor/RenderShivTandavSimulation.cs Line: 331)
+
+MonoPathRemapper: Attempts to remap: 27554; Successful remaps: 16
+Serialized file version minimum: 23, current 23
+Request timed out while processing request "https://public-cdn.cloud.unity3d.com/config/production", HTTP error code 0
+.[UnityConnect] Request timed out.
+Pipeline Server stopped
+Killing ADB server in 0.850247 seconds.
+Importing 'GUID: 00000000000000009000000000000000 - Path: ProjectSettings/QualitySettings.asset' with importer (LibraryAssetImporter)
+Imported 'GUID: 00000000000000009000000000000000' -> (Import Result ID: '4c4863529adc9ac14970731e8a5da60e') in 0.257 seconds [static dependencies only]. Details - ImportResultOutputID=2a108b3da874f726c62fbe5f12be4a8a DependenciesID=e27b047e3559935d81d11e8d5dd7411e StaticDependenciesID=a4661aca7a2be7b6d5e28438e344ffeb 
+Importing 'GUID: 0000000000000000b000000000000000 - Path: ProjectSettings/EditorBuildSettings.asset' with importer (LibraryAssetImporter)
+Imported 'GUID: 0000000000000000b000000000000000' -> (Import Result ID: 'abfdd5eb183df04ee879cff9bc29eaa0') in 0.020 seconds [static dependencies only]. Details - ImportResultOutputID=0a89a5c5f492143e0fa186859e17ba6f DependenciesID=150bfadced7cdef8a5dd818fb99ab38a StaticDependenciesID=f027e169cba1e899a325cb5eef9464b6 
+Importing 'GUID: 31321ba15b8f8eb4c954353edc038b1d - Path: Packages/com.unity.render-pipelines.universal/Runtime/Materials/Lit.mat' with importer (NativeFormatImporter)
+Imported 'GUID: 31321ba15b8f8eb4c954353edc038b1d' -> (Import Result ID: '6048e87452cf45aa141f4c100f880271') in 0.012 seconds [static dependencies only]. Details - ImportResultOutputID=aa1baf724b7447f91df0ef6a6f5a6f7c DependenciesID=854716b734852e0e7c32c9a7f419b489 StaticDependenciesID=749a54595d0aff7442cdb8ad83bc17e8 
+Refreshing native plugins compatible for Editor in 35.18 ms, found 5 plugins.
+Preloading 3 native plugins for Editor in 29.29 ms.
+
+Asset Pipeline Refresh (id=e91c99126e96e45a5a96f9928c9ade97): Total: 3.464 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+	(Values over 0.05ms)
+	Summary:
+		Imports: total=3 (actual=3, local cache=0, cache server=0)
+		Asset DB Process Time: managed=65 ms, native=3000 ms
+		Asset DB Callback time: managed=82 ms, native=314 ms
+		Scripting: domain reloads=0, domain reload time=0 ms, compile time=0 ms, other=0 ms
+		Project Asset Count: scripts=2109, non-scripts=5232
+		Asset File Changes: new=0, changed=0, moved=0, deleted=0
+		Scan Filter Count: 6
+	InvokeCustomDependenciesCallbacks: 0.108ms
+	ApplyChangesToAssetFolders: 1.495ms
+	Scan: 109.392ms
+	Collect global state as custom dependencies: 6.446ms
+	ProcessAssetsWithTransientArtifactChanges: 36.187ms
+	CategorizeAssets: 2033.146ms
+	ImportOutOfDateAssets: 403.978ms (2.358ms without children)
+		ImportManagerImport: 367.449ms (34.190ms without children)
+			UpdateCategorizedAssets: 0.369ms
+		ReloadNativeAssets: 0.192ms
+		UnloadImportedAssets: 2.425ms
+		EnsureUptoDateAssetsAreRegisteredWithGuidPM: 16.325ms
+		InitializingProgressBar: 0.066ms
+		ImportSchedulerStart: 15.133ms
+	PostProcessAllAssets: 239.436ms
+		XRBuildSystem.XRAssetImported 153.679ms
+		PostProcessCallbackCreateDeferredMaterials 2.061ms
+		ObjectImages.AssetImported 0.071ms
+		ShaderAssetModifiedCallback 0.059ms
+		MonoPostProcessAllAssets: 82.818ms
+			AssetPostprocessor.OnPostprocessAllAssets 41.036ms
+			MaterialPostprocessor.OnPostprocessAllAssets 5.306ms
+			ShaderGraphAssetPostProcessor.OnPostprocessAllAssets 3.433ms
+			SpriteSlicePostprocessor.OnPostprocessAllAssets 0.863ms
+			AssetChangedListener.OnPostprocessAllAssets 0.775ms
+			SpriteEditorTexturePostprocessor.OnPostprocessAllAssets 0.736ms
+			ModelAssetProcessor.OnPostprocessAllAssets 0.689ms
+			SyncVS.PostprocessSyncProject 0.566ms
+			ConfigAssetsTracker.OnPostprocessAllAssets 0.507ms
+			AudioContainerPostProcessor.OnPostprocessAllAssets 0.483ms
+			GraphRefreshPostprocessor.OnPostprocessAllAssets 0.474ms
+			AudioMixerPostprocessor.OnPostprocessAllAssets 0.463ms
+			AssetReferenceReimportMonitor.OnPostprocessAllAssets 0.348ms
+			UniversalRenderPipelineGlobalSettingsPostprocessor.OnPostprocessAllAssets 0.342ms
+			ArtifactBrowserPostProcessor.OnPostprocessAllAssets 0.342ms
+			WindowAssetPostprocessingWatcher.OnPostprocessAllAssets 0.312ms
+			TextAssetPostProcessor.OnPostprocessAllAssets 0.277ms
+			RenderPipelineGlobalSettingsPostprocessor.OnPostprocessAllAssets 0.263ms
+			SpeedTree9Postprocessor.OnPostprocessAllAssets 0.259ms
+			ShaderReflectionAssetPostProcessor.OnPostprocessAllAssets 0.258ms
+			InputActionAssetPostprocessor.OnPostprocessAllAssets 0.255ms
+			PostProcessor.OnPostprocessAllAssets 0.244ms
+			AssetChangeDetector.OnPostprocessAllAssets 0.232ms
+			InputActionJsonNameModifierAssetProcessor.OnPostprocessAllAssets 0.181ms
+			RetainedModeAssetPostprocessor.OnPostprocessAllAssets 0.168ms
+			EditModeScopePostprocessor.OnPostprocessAllAssets 0.165ms
+			TerrainToolbarOverlayPostProcessor.OnPostprocessAllAssets 0.158ms
+			ThemePostprocessor.OnPostprocessAllAssets 0.154ms
+			StyleCatalogPostProcessor.OnPostprocessAllAssets 0.152ms
+			SkillsProjectAssetPostprocessor.OnPostprocessAllAssets 0.139ms
+			ProjectSettingsPostprocessor.OnPostprocessAllAssets 0.127ms
+			ReferencedClipsPostProcessor.OnPostprocessAllAssets 0.122ms
+			BuilderAssetPostprocessor.OnPostprocessAllAssets 0.112ms
+			AssetCallbacks.OnPostprocessAllAssets 0.067ms
+	PostAssetChangesProfiler: 157.283ms
+	GatherAllCurrentPrimaryImportResultRevisions: 28.278ms
+	UnloadStreamsBegin: 18.689ms
+	PersistCurrentRevisions: 1.697ms
+	UnloadStreamsEnd: 0.102ms
+	Untracked: 427.465ms
+
+Input System module state changed to: ShutdownInProgress.
+Input Polling Thread exited.
+Input System module state changed to: Shutdown.
+[Physics::Module] Cleanup current backend.
+[Physics::Module] Id: 0xf2b8ea05
+[Licensing::IpcConnector] LicenseClient-admin-notifications channel disconnected successfully.
+[Licensing::IpcConnector] LicenseClient-admin channel disconnected successfully.
+Lingering sessions upon destruction of worker manager
+Shut down UDS service system complete
+Unity Data Store service was successfully shut down
+UDS shutting down local client system
+AcceleratorClientConnectionCallback - disconnected - :0
+Cleanup mono
+CodeReloadManager destroyed
+debugger-agent: Unable to listen on 46
+VBCSCompilerPreWarmer: requested VBCSCompiler shutdown

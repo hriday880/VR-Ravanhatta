@@ -1,0 +1,7 @@
+{
+  "useMarkdownLinks": false,
+  "newLinkFormat": "shortest",
+  "showFrontmatter": true,
+  "readableLineLength": true,
+  "alwaysUpdateLinks": true
+}

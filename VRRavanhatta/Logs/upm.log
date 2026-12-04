@@ -1,21 +1,21 @@
-[2026-11-27T16:36:54.247Z][INFO] Command-line: /Applications/Unity/Hub/Editor/6000.6.6f1/Unity.app/Contents/Helpers/PackageManager/Server/UnityPackageManager server -s 40987 --ipc-path /tmp/Unity-Upm-40987.sock -l 2 --log-file '/Users/admin/Downloads/vr ravanhatta/VRRavanhatta/Logs/upm.log'
-[2026-11-27T16:36:54.606Z][INFO] IPC server started (IPC path=/tmp/Unity-Upm-40987.sock).
-[2026-11-27T16:36:54.608Z][INFO] Hint: To connect to this UPM instance, launch Unity with the command-line parameter -upmIpcPath Upm-40987.
-[2026-11-27T16:37:31.617Z][INFO] project:list-packages <-- Request received
+[2026-12-04T09:10:00.953Z][INFO] Command-line: /Applications/Unity/Hub/Editor/6000.6.6f1/Unity.app/Contents/Helpers/PackageManager/Server/UnityPackageManager server -s 28022 --ipc-path /tmp/Unity-Upm-28022.sock -l 2 --log-file '/Users/admin/Downloads/vr ravanhatta/VRRavanhatta/Logs/upm.log'
+[2026-12-04T09:10:01.019Z][INFO] IPC server started (IPC path=/tmp/Unity-Upm-28022.sock).
+[2026-12-04T09:10:01.019Z][INFO] Hint: To connect to this UPM instance, launch Unity with the command-line parameter -upmIpcPath Upm-28022.
+[2026-12-04T09:10:04.784Z][INFO] project:list-packages <-- Request received
 params: {}
-[2026-11-27T16:37:34.178Z][INFO] project:list-packages --> 200 (2563 ms)
-[2026-11-27T16:39:11.683Z][INFO] project:list-packages <-- Request received
+[2026-12-04T09:10:05.174Z][INFO] project:list-packages --> 200 (391 ms)
+[2026-12-04T09:10:17.436Z][INFO] project:list-packages <-- Request received
 params: {}
-[2026-11-27T16:39:13.213Z][INFO] project:list-packages --> 200 (1537 ms)
-[2026-11-27T16:39:24.335Z][INFO] packages:get-all-packageinfo <-- Request received
+[2026-12-04T09:10:17.910Z][INFO] project:list-packages --> 200 (474 ms)
+[2026-12-04T09:10:20.397Z][INFO] packages:get-all-packageinfo <-- Request received
 params: {}
-[2026-11-27T16:39:24.361Z][INFO] project:list-packages <-- Request received
+[2026-12-04T09:10:20.411Z][INFO] project:list-packages <-- Request received
 params: {}
-[2026-11-27T16:39:27.736Z][INFO] packages:get-all-packageinfo --> 200 (3401 ms)
-[2026-11-27T16:39:29.135Z][INFO] project:list-packages --> 200 (4774 ms)
-[2026-11-27T16:39:32.097Z][INFO] packages:get-packageinfo <-- Request received
+[2026-12-04T09:10:21.749Z][INFO] packages:get-packageinfo <-- Request received
 params: {
   "packageId": "com.unity.collab-proxy"
 }
-[2026-11-27T16:39:33.735Z][INFO] packages:get-packageinfo --> 200 (1637 ms)
-[2026-11-27T16:49:39.278Z][INFO] Shutting down UnityPackageManager: parent process [40987] is no longer running.
+[2026-12-04T09:10:22.160Z][INFO] packages:get-all-packageinfo --> 200 (1762 ms)
+[2026-12-04T09:10:22.613Z][INFO] project:list-packages --> 200 (2203 ms)
+[2026-12-04T09:10:23.056Z][INFO] packages:get-packageinfo --> 200 (1308 ms)
+[2026-12-04T09:10:39.300Z][INFO] Shutting down UnityPackageManager: parent process [28022] is no longer running.

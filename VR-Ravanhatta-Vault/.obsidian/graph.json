@@ -1,0 +1,93 @@
+{
+  "collapse-filter": false,
+  "search": "",
+  "showTags": false,
+  "showAttachments": false,
+  "hideUnresolved": false,
+  "showOrphans": true,
+  "collapse-color-groups": false,
+  "colorGroups": [
+    {
+      "query": "path:\"00 - Index\"",
+      "color": {
+        "a": 1,
+        "rgb": 16765286
+      }
+    },
+    {
+      "query": "path:\"01 - Core Instrument & Physics\"",
+      "color": {
+        "a": 1,
+        "rgb": 16734558
+      }
+    },
+    {
+      "query": "path:\"02 - VR Input & Hands\"",
+      "color": {
+        "a": 1,
+        "rgb": 54015
+      }
+    },
+    {
+      "query": "path:\"03 - Avatar & Stage\"",
+      "color": {
+        "a": 1,
+        "rgb": 16752412
+      }
+    },
+    {
+      "query": "path:\"04 - Learning & Music\"",
+      "color": {
+        "a": 1,
+        "rgb": 3065014
+      }
+    },
+    {
+      "query": "path:\"05 - Recording & Media\"",
+      "color": {
+        "a": 1,
+        "rgb": 16196997
+      }
+    },
+    {
+      "query": "path:\"06 - Quest Build & OTA\"",
+      "color": {
+        "a": 1,
+        "rgb": 4415982
+      }
+    },
+    {
+      "query": "path:\"07 - Asset & Audio Pipelines\"",
+      "color": {
+        "a": 1,
+        "rgb": 10182117
+      }
+    },
+    {
+      "query": "path:\"08 - Offline Cinema & Automation\"",
+      "color": {
+        "a": 1,
+        "rgb": 9095462
+      }
+    },
+    {
+      "query": "path:\"09 - Architecture & Flows\"",
+      "color": {
+        "a": 1,
+        "rgb": 11066076
+      }
+    }
+  ],
+  "collapse-display": false,
+  "showArrow": true,
+  "textFadeMultiplier": -0.5,
+  "nodeSizeMultiplier": 1.25,
+  "lineSizeMultiplier": 1,
+  "collapse-forces": false,
+  "centerStrength": 0.42,
+  "repelStrength": 13.5,
+  "linkStrength": 0.85,
+  "linkDistance": 220,
+  "scale": 0.6608893353544689,
+  "close": true
+}

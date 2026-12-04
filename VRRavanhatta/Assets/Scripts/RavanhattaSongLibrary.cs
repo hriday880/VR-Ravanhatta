@@ -13,7 +13,7 @@ namespace VRRavanhatta
     }
 
     /// <summary>
-    /// Focused 2-song Ravanhatta repertoire ("Happy Birthday" and "Shiv Tandav Stotram")
+    /// Focused 3-song Ravanhatta repertoire ("Happy Birthday", "Shiv Tandav Stotram" and "Bella Ciao")
     /// mapped with exact beat-grid durations, authentic lyrics, and user harmonium Sargam notation.
     /// </summary>
     public static class RavanhattaSongLibrary
@@ -95,6 +95,19 @@ namespace VRRavanhatta
                 beatsPerBar = 4,
                 pickupBeats = 0f,
                 notes = BuildShivTandavNotes()
+            },
+
+            // 2. Bella Ciao (User Sargam chart, SA = C4 -> A minor, 4/4 @ 120 BPM, 3 verses x 11 bars)
+            new MelodyDefinition
+            {
+                id = "bella_ciao",
+                title = "Bella Ciao",
+                composerOrOrigin = "Italian Folk — Sargam (A minor, 4/4)",
+                category = MelodyCategory.WesternFolk,
+                defaultBpm = 120f,
+                beatsPerBar = 4,
+                pickupBeats = 0f,
+                notes = BuildBellaCiaoNotes()
             }
         };
 
@@ -309,6 +322,101 @@ namespace VRRavanhatta
             Add(0.50f * B, P,  "shi-", omLine);
             Add(1.50f * B, m,  "vaa-", omLine);
             Add(2.50f * B, P,  "ay",   omLine, true);
+
+            return list.ToArray();
+        }
+
+        private static GajBowController.SongNote[] BuildBellaCiaoNotes()
+        {
+            const float B = 60f / 120f; // 0.500s exact beat
+
+            // Sargam aliases from user's chart (song SA = C4; lowercase = mandra/low octave)
+            const float ga = E3;   // Ga  (low)
+            const float dha = A3;  // Dha (low)
+            const float ni = B3;   // Ni  (low)
+            const float SA = C4;   // SA
+            const float RE = D4;   // RE
+            const float GA = E4;   // GA
+            const float MA = F4;   // MA
+
+            var list = new List<GajBowController.SongNote>(140);
+            int dir = 1;
+
+            string FingerForHz(float hz)
+            {
+                if (hz >= RE - 2f) return "Ring";
+                if (hz >= ni - 2f) return "Middle";
+                return "Index";
+            }
+
+            // Adds one lyric line; last note of every line rings the ghungroo (phrase end).
+            // "~" marks a melisma note that continues the previous syllable.
+            void AddLine(string verse, string[] syls, float[] notes, float[] beats)
+            {
+                int count = Mathf.Min(syls.Length, Mathf.Min(notes.Length, beats.Length));
+                for (int i = 0; i < count; i++)
+                {
+                    float hz = notes[i];
+                    list.Add(N(beats[i] * B, hz, syls[i], dir, FingerForHz(hz), i == count - 1, verse));
+                    dir = -dir;
+                }
+            }
+
+            // Ga Dha Ni SA Dha, Ga Dha Ni SA Dha  (8 beats = 2 bars)
+            float[] notesOpen = { ga, dha, ni, SA, dha, ga, dha, ni, SA, dha };
+            float[] beatsOpen = { 0.5f, 0.5f, 0.5f, 0.5f, 2f, 0.5f, 0.5f, 0.5f, 0.5f, 2f };
+
+            // Ga Dha Ni SA, Ni Dha SA, Ni Dha, GA GA GA  (16 beats = 4 bars)
+            float[] notesCiao = { ga, dha, ni, SA, ni, dha, SA, ni, dha, GA, GA, GA };
+            float[] beatsCiao = { 0.5f, 0.5f, 0.5f, 2.5f, 0.5f, 0.5f, 3f, 0.5f, 0.5f, 1.5f, 1.5f, 4f };
+            string[] sylsCiao = { "Oh", "bel-", "-la", "ciao", "bel-", "-la", "ciao", "bel-", "-la", "ciao", "ciao", "ciao" };
+            const string ciaoLine = "Oh bella ciao, bella ciao, bella ciao, ciao, ciao";
+
+            // RE GA MA MA, MA GA RE MA GA  (8 beats = 2 bars)
+            float[] notesRise = { RE, GA, MA, MA, MA, GA, RE, MA, GA };
+            float[] beatsRise = { 0.5f, 0.5f, 0.5f, 2.5f, 0.5f, 0.5f, 0.5f, 0.5f, 2f };
+
+            // GA RE SA Ni GA, SA Ni SA Ni Dha  (12 beats = 3 bars)
+            float[] notesFall = { GA, RE, SA, ni, GA, SA, ni, SA, ni, dha };
+            float[] beatsFall = { 0.5f, 0.5f, 0.5f, 0.5f, 2f, 1f, 1f, 1f, 1f, 4f };
+
+            void AddVerse(
+                string openLine, string[] openSyls,
+                string riseLine, string[] riseSyls,
+                string fallLine, string[] fallSyls)
+            {
+                AddLine(openLine, openSyls, notesOpen, beatsOpen);
+                AddLine(ciaoLine, sylsCiao, notesCiao, beatsCiao);
+                AddLine(riseLine, riseSyls, notesRise, beatsRise);
+                AddLine(fallLine, fallSyls, notesFall, beatsFall);
+            }
+
+            // Verse 1
+            AddVerse(
+                "Questa mattina, mi son svegliata",
+                new[] { "Que-", "-sta", "mat-", "-ti-", "-na", "mi", "son", "sve-", "-glia-", "-ta" },
+                "Questa mattina, mi son svegliata",
+                new[] { "Que-", "-sta", "mat-", "-ti-na", "mi", "son", "sve-", "-glia-", "-ta" },
+                "E ho trovato l'invasor",
+                new[] { "E", "ho", "tro-", "-va-", "-to", "l'in-", "~", "-va-", "~", "-sor" });
+
+            // Verse 2
+            AddVerse(
+                "Oh partigiano, portami via",
+                new[] { "Oh", "par-", "-ti-", "-gia-", "-no", "por-", "-ta-", "-mi", "vi-", "-a" },
+                "Oh partigiano, portami via",
+                new[] { "Oh", "par-", "-ti-", "-giano", "por-", "-ta-", "-mi", "vi-", "-a" },
+                "Che mi sento di morir",
+                new[] { "Che", "mi", "sen-", "-to", "di", "mo-", "~", "~", "~", "-rir" });
+
+            // Verse 3
+            AddVerse(
+                "E se muoio da partigiano",
+                new[] { "E", "se", "muo-", "-io", "da", "par-", "-ti-", "-gia-", "~", "-no" },
+                "E se muoio da partigiano",
+                new[] { "E", "se", "muo-", "-io", "da", "par-", "-ti-", "-gia-", "-no" },
+                "Tu mi devi seppellir",
+                new[] { "Tu", "mi", "de-", "-vi", "sep-", "-pel-", "~", "~", "~", "-lir" });
 
             return list.ToArray();
         }
